@@ -62,7 +62,13 @@ Live at **https://tailmates-two.vercel.app**. The setup:
 
 ### Deploy a new version
 
-The Vercel CLI runs from Windows PowerShell. `public/storage` is a symlink that the CLI can't read through the WSL share, so move it aside during the upload:
+The GitHub repo (https://github.com/iztaha42-alt/tailmates) is connected to Vercel, so **every push to `main` redeploys the live site**. Pushes to other branches get their own preview URL.
+
+```bash
+git add -A && git commit -m "Describe the change" && git push
+```
+
+To deploy without pushing, run the Vercel CLI from Windows PowerShell. `public/storage` is a symlink that the CLI can't read through the WSL share, so move it aside during the upload:
 
 ```powershell
 wsl -d Ubuntu -- bash -c "cd ~/school-php-project && rm public/storage"
