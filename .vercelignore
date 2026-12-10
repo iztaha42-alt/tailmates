@@ -1,0 +1,15 @@
+/vendor
+/node_modules
+/public/build
+/public/storage
+/public/hot
+/storage/app/public/*
+/storage/logs/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/.impeccable
+/.env
+/.env.*
+!.env.example
+/tests

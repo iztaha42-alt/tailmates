@@ -1,0 +1,51 @@
+<?php
+
+use App\Http\Controllers\AdoptionRequestController;
+use App\Http\Controllers\AnimalController;
+use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\VetController;
+use App\Http\Controllers\VetProfileController;
+use App\Http\Controllers\VetServiceController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', HomeController::class)->name('home');
+
+Route::get('/animals', [AnimalController::class, 'index'])->name('animals.index');
+Route::get('/vets', [VetController::class, 'index'])->name('vets.index');
+Route::get('/vets/{vetProfile}', [VetController::class, 'show'])->name('vets.show');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store']);
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    Route::get('/animals/create', [AnimalController::class, 'create'])->name('animals.create');
+    Route::post('/animals', [AnimalController::class, 'store'])->name('animals.store');
+    Route::get('/animals/{animal}/edit', [AnimalController::class, 'edit'])->name('animals.edit');
+    Route::put('/animals/{animal}', [AnimalController::class, 'update'])->name('animals.update');
+    Route::delete('/animals/{animal}', [AnimalController::class, 'destroy'])->name('animals.destroy');
+
+    Route::post('/animals/{animal}/requests', [AdoptionRequestController::class, 'store'])->name('adoption-requests.store');
+    Route::patch('/adoption-requests/{adoptionRequest}', [AdoptionRequestController::class, 'update'])->name('adoption-requests.update');
+    Route::delete('/adoption-requests/{adoptionRequest}', [AdoptionRequestController::class, 'destroy'])->name('adoption-requests.destroy');
+
+    Route::post('/vets/{vetProfile}/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+    Route::patch('/appointments/{appointment}', [AppointmentController::class, 'update'])->name('appointments.update');
+
+    Route::get('/vet-profile', [VetProfileController::class, 'edit'])->name('vet-profile.edit');
+    Route::put('/vet-profile', [VetProfileController::class, 'update'])->name('vet-profile.update');
+    Route::post('/vet-services', [VetServiceController::class, 'store'])->name('vet-services.store');
+    Route::delete('/vet-services/{vetService}', [VetServiceController::class, 'destroy'])->name('vet-services.destroy');
+});
+
+Route::get('/animals/{animal}', [AnimalController::class, 'show'])->name('animals.show');

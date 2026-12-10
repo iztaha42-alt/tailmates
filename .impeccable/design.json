@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: Tailmates",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Newsprint Navy", "canonical": "#1c2b4a", "tonalRamp": ["oklch(15% 0.030 264)", "oklch(25% 0.045 264)", "oklch(35% 0.054 264)", "oklch(48% 0.060 264)", "oklch(60% 0.060 264)", "oklch(72% 0.051 264)", "oklch(84% 0.036 264)", "oklch(95% 0.018 264)"] },
+      "ink-hover": { "role": "neutral", "displayName": "Lifted Navy", "canonical": "#2a3d63" },
+      "ink-soft": { "role": "neutral", "displayName": "Faded Ink", "canonical": "#46536f", "tonalRamp": ["oklch(15% 0.025 265)", "oklch(25% 0.037 265)", "oklch(35% 0.044 265)", "oklch(48% 0.049 265)", "oklch(60% 0.049 265)", "oklch(72% 0.042 265)", "oklch(84% 0.029 265)", "oklch(95% 0.015 265)"] },
+      "salmon": { "role": "secondary", "displayName": "Classified Salmon", "canonical": "#f3b7a0", "tonalRamp": ["oklch(15% 0.038 42)", "oklch(25% 0.058 42)", "oklch(35% 0.069 42)", "oklch(48% 0.077 42)", "oklch(60% 0.077 42)", "oklch(72% 0.065 42)", "oklch(84% 0.046 42)", "oklch(95% 0.023 42)"] },
+      "salmon-deep": { "role": "secondary", "displayName": "Deep Salmon", "canonical": "#e89c81", "tonalRamp": ["oklch(15% 0.050 40)", "oklch(25% 0.074 40)", "oklch(35% 0.089 40)", "oklch(48% 0.099 40)", "oklch(60% 0.099 40)", "oklch(72% 0.084 40)", "oklch(84% 0.059 40)", "oklch(95% 0.030 40)"] },
+      "paper": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#f7f5f0", "tonalRamp": ["oklch(15% 0.004 89)", "oklch(25% 0.005 89)", "oklch(35% 0.006 89)", "oklch(48% 0.007 89)", "oklch(60% 0.007 89)", "oklch(72% 0.006 89)", "oklch(84% 0.004 89)", "oklch(95% 0.002 89)"] },
+      "rule": { "role": "neutral", "displayName": "Hairline Stone", "canonical": "#ddd8cc", "tonalRamp": ["oklch(15% 0.009 88)", "oklch(25% 0.013 88)", "oklch(35% 0.015 88)", "oklch(48% 0.017 88)", "oklch(60% 0.017 88)", "oklch(72% 0.014 88)", "oklch(84% 0.010 88)", "oklch(95% 0.005 88)"] },
+      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff" },
+      "signal": { "role": "primary", "displayName": "Classified Red", "canonical": "#c8391f", "tonalRamp": ["oklch(15% 0.092 33)", "oklch(25% 0.138 33)", "oklch(35% 0.166 33)", "oklch(48% 0.184 33)", "oklch(60% 0.184 33)", "oklch(72% 0.156 33)", "oklch(84% 0.110 33)", "oklch(95% 0.055 33)"] },
+      "signal-deep": { "role": "primary", "displayName": "Pressed Red", "canonical": "#a92e18", "tonalRamp": ["oklch(15% 0.082 32)", "oklch(25% 0.122 32)", "oklch(35% 0.147 32)", "oklch(48% 0.163 32)", "oklch(60% 0.163 32)", "oklch(72% 0.139 32)", "oklch(84% 0.098 32)", "oklch(95% 0.049 32)"] },
+      "signal-tint": { "role": "primary", "displayName": "Red Wash", "canonical": "#fbe4dd" },
+      "go": { "role": "tertiary", "displayName": "Approved Green", "canonical": "#2f7a5b", "tonalRamp": ["oklch(15% 0.045 163)", "oklch(25% 0.068 163)", "oklch(35% 0.081 163)", "oklch(48% 0.090 163)", "oklch(60% 0.090 163)", "oklch(72% 0.076 163)", "oklch(84% 0.054 163)", "oklch(95% 0.027 163)"] },
+      "go-deep": { "role": "tertiary", "displayName": "Deep Green", "canonical": "#1d5540" },
+      "go-tint": { "role": "tertiary", "displayName": "Green Wash", "canonical": "#e3f0ea" },
+      "wait": { "role": "tertiary", "displayName": "Pending Amber", "canonical": "#94600b", "tonalRamp": ["oklch(15% 0.056 71)", "oklch(25% 0.083 71)", "oklch(35% 0.100 71)", "oklch(48% 0.111 71)", "oklch(60% 0.111 71)", "oklch(72% 0.094 71)", "oklch(84% 0.067 71)", "oklch(95% 0.033 71)"] },
+      "wait-tint": { "role": "tertiary", "displayName": "Amber Wash", "canonical": "#f6ead2" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The home section-front heading only." },
+      "headline": { "displayName": "Headline", "purpose": "Page and section headings; 1.5rem for sub-sections, clamp 1.9rem to 2.4rem for the results heading." },
+      "lede-large": { "displayName": "Lede, large", "purpose": "The animal detail H1: the listing's full classified lede in caps." },
+      "lede": { "displayName": "Lede", "purpose": "The per-listing classified lede in condensed bold caps; 20px to 24px on vet rows and home section links." },
+      "lede-small": { "displayName": "Lede, small", "purpose": "Index rail headings, filter legends and sub-section heads." },
+      "code-num": { "displayName": "Code numerals", "purpose": "Category classification codes and pagination digits." },
+      "body": { "displayName": "Body", "purpose": "UI text and table cells; fact rows at 14px. Tabular figures throughout." },
+      "body-long": { "displayName": "Body, long", "purpose": "Animal descriptions, max 68ch." },
+      "label": { "displayName": "Label", "purpose": "Form labels and button labels." }
+    },
+    "shadows": [
+      { "name": "lifted-panel", "value": "0 10px 30px -14px rgba(28,43,74,.35)", "purpose": "White panels holding a form above the page: home search card, vet booking panel, add-service form." },
+      { "name": "menu", "value": "0 12px 32px -8px rgba(28,43,74,.35)", "purpose": "The mobile menu dropdown under the shell bar." },
+      { "name": "focus", "value": "outline: 3px solid #1c2b4a; outline-offset: 2px", "purpose": "Global :focus-visible ring; ink, never red. Caret and accent colour are ink too." }
+    ],
+    "motion": [
+      { "name": "color-fast", "value": "150ms ease", "purpose": "Button colour transitions." },
+      { "name": "photo-hover", "value": "transform 500ms ease-out, scale 1.03", "purpose": "Listing photo on hover of the whole listing." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The page's one primary action, such as List a pet or Send adoption request.",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>List a pet</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-radius: 6px; background: var(--color-signal, #c8391f); color: #fff; font: 600 15px/1.4 'Public Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms; } .ds-btn-primary:hover { background: var(--color-signal-deep, #a92e18); } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-ink, #1c2b4a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Every other committing action: apply filters, search, approve, accept, save.",
+      "html": "<button class=\"ds-btn-ink\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Approve</button>",
+      "css": ".ds-btn-ink { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-radius: 6px; background: var(--color-ink, #1c2b4a); color: #fff; font: 600 15px/1.4 'Public Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms; } .ds-btn-ink:hover { background: #2a3d63; } .ds-btn-ink:focus-visible { outline: 3px solid var(--color-ink, #1c2b4a); outline-offset: 2px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Edit, decline, cancel; destructive variant takes red text.",
+      "html": "<button class=\"ds-btn-quiet\">Decline</button> <button class=\"ds-btn-quiet ds-btn-quiet--danger\">Remove</button>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid rgba(28,43,74,.25); border-radius: 6px; background: #fff; color: var(--color-ink, #1c2b4a); font: 600 15px/1.4 'Public Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: border-color 150ms; } .ds-btn-quiet:hover { border-color: rgba(28,43,74,.6); } .ds-btn-quiet:focus-visible { outline: 3px solid var(--color-ink, #1c2b4a); outline-offset: 2px; } .ds-btn-quiet--danger { color: var(--color-signal, #c8391f); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input with ink focus and red error state.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-town\">Town</label><input id=\"ds-town\" class=\"ds-input\" placeholder=\"Any town\"></div><div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-name\">Name</label><input id=\"ds-name\" class=\"ds-input\" aria-invalid=\"true\"><p class=\"ds-error\">Give the animal a name.</p></div>",
+      "css": ".ds-field { margin-bottom: 16px; font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; } .ds-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--color-ink, #1c2b4a); } .ds-input { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid rgba(28,43,74,.25); border-radius: 6px; background: #fff; color: var(--color-ink, #1c2b4a); font: 400 15px/1.4 inherit; font-family: inherit; caret-color: var(--color-ink, #1c2b4a); } .ds-input::placeholder { color: var(--color-ink-soft, #46536f); } .ds-input:focus { outline: none; border-color: var(--color-ink, #1c2b4a); box-shadow: 0 0 0 2px rgba(28,43,74,.15); } .ds-input[aria-invalid=\"true\"] { border-color: var(--color-signal, #c8391f); } .ds-error { margin: 6px 0 0; font-size: 14px; font-weight: 500; color: var(--color-signal, #c8391f); }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-positive",
+      "description": "Request and listing status: green washes positive, amber washes pending, ink washes declined.",
+      "html": "<span class=\"ds-chip ds-chip--go\">Approved</span> <span class=\"ds-chip ds-chip--wait\">Pending</span> <span class=\"ds-chip ds-chip--off\">Declined</span>",
+      "css": ".ds-chip { display: inline-block; white-space: nowrap; padding: 2px 8px; border-radius: 4px; font: 600 13px/1.4 'Public Sans', ui-sans-serif, system-ui, sans-serif; } .ds-chip--go { background: #e3f0ea; color: #1d5540; } .ds-chip--wait { background: #f6ead2; color: var(--color-wait, #94600b); } .ds-chip--off { background: rgba(28,43,74,.08); color: var(--color-ink-soft, #46536f); }"
+    },
+    {
+      "name": "Listing",
+      "kind": "card",
+      "refersTo": "lede",
+      "description": "Signature: a 4:5 photo plate, the classified lede, and a tabular fact row. Not a card; no box, no shadow.",
+      "html": "<article class=\"ds-listing\"><div class=\"ds-plate\"><span class=\"ds-plate-code\">110 · Dogs</span><span class=\"ds-plate-name\">Biscuit</span><span class=\"ds-plate-foot\">No photo yet</span></div><h3 class=\"ds-lede\"><a href=\"#\">Biscuit — Beagle, M, 2 yrs. Neutered, vaccinated.</a></h3><dl class=\"ds-facts\"><dd><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>Portland</dd><dd>Medium</dd><dd class=\"ds-fee\">$120</dd></dl></article>",
+      "css": ".ds-listing { width: 240px; font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; color: var(--color-ink, #1c2b4a); font-variant-numeric: tabular-nums; } .ds-plate { aspect-ratio: 4 / 5; border-radius: 6px; background: var(--color-salmon, #f3b7a0); padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; } .ds-plate-code { font: 600 14px 'Archivo Narrow', 'Arial Narrow', sans-serif; } .ds-plate-name { font: 700 40px/0.95 'Archivo Narrow', 'Arial Narrow', sans-serif; text-transform: uppercase; } .ds-plate-foot { font-size: 14px; font-weight: 600; } .ds-lede { margin: 12px 0 0; font: 700 17px/1.12 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: 0.005em; text-transform: uppercase; } .ds-lede a { color: inherit; text-decoration: none; text-underline-offset: 3px; } .ds-listing:hover .ds-lede a { text-decoration: underline; text-decoration-thickness: 2px; } .ds-lede a:focus-visible { outline: 3px solid var(--color-ink, #1c2b4a); outline-offset: 2px; } .ds-facts { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; font-size: 14px; color: var(--color-ink-soft, #46536f); } .ds-facts dd { margin: 0; display: flex; align-items: center; gap: 4px; } .ds-fee { margin-left: auto !important; font-weight: 600; color: var(--color-ink, #1c2b4a); }"
+    },
+    {
+      "name": "Index Rail",
+      "kind": "nav",
+      "refersTo": "index-rail",
+      "description": "Signature: salmon section index with classification codes and counts; current section in Deep Salmon.",
+      "html": "<nav class=\"ds-rail\"><h2 class=\"ds-rail-h\">Pets &amp; animals</h2><ul><li><a href=\"#\" aria-current=\"page\"><span class=\"ds-code\">100</span><span class=\"ds-name\">All animals</span><span>19</span></a></li><li><a href=\"#\"><span class=\"ds-code\">110</span><span class=\"ds-name\">Dogs</span><span>6</span></a></li><li><a href=\"#\"><span class=\"ds-code\">120</span><span class=\"ds-name\">Cats</span><span>5</span></a></li></ul></nav>",
+      "css": ".ds-rail { width: 280px; box-sizing: border-box; padding: 28px 24px; background: var(--color-salmon, #f3b7a0); color: var(--color-ink, #1c2b4a); font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-rail-h { margin: 0; font: 700 15px/1.12 'Archivo Narrow', 'Arial Narrow', sans-serif; text-transform: uppercase; } .ds-rail ul { list-style: none; margin: 8px 0 0; padding: 0; } .ds-rail a { display: flex; align-items: baseline; gap: 12px; margin: 0 -8px; padding: 10px 8px; border-bottom: 1px solid rgba(28,43,74,.15); color: inherit; font-weight: 600; text-decoration: none; text-underline-offset: 3px; } .ds-rail a:hover { text-decoration: underline; text-decoration-thickness: 2px; } .ds-rail a:focus-visible { outline: 3px solid var(--color-ink, #1c2b4a); outline-offset: 2px; } .ds-rail a[aria-current] { background: var(--color-salmon-deep, #e89c81); font-weight: 700; } .ds-code { width: 36px; font: 600 13px 'Archivo Narrow', 'Arial Narrow', sans-serif; color: rgba(28,43,74,.85); } .ds-name { flex: 1; } .ds-rail a span:last-child { font-size: 14px; color: rgba(28,43,74,.85); }"
+    },
+    {
+      "name": "Shell Bar",
+      "kind": "nav",
+      "refersTo": "shell-bar",
+      "description": "Ink top bar: condensed wordmark, white search, nav links with salmon current/hover, red List a pet.",
+      "html": "<header class=\"ds-bar\"><span class=\"ds-mark\">Tailmates</span><input class=\"ds-bar-search\" type=\"search\" placeholder=\"Search names, breeds or towns\"><nav><a href=\"#\" aria-current=\"page\">Adopt</a><a href=\"#\">Vets</a><a href=\"#\">Sign in</a></nav><a class=\"ds-bar-cta\" href=\"#\">List a pet</a></header>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 32px; height: 72px; padding: 0 40px; background: var(--color-ink, #1c2b4a); color: #fff; font: 600 15px 'Public Sans', ui-sans-serif, system-ui, sans-serif; } .ds-mark { font: 700 30px/1.05 'Archivo Narrow', 'Arial Narrow', sans-serif; letter-spacing: -0.01em; } .ds-bar-search { flex: 1; max-width: 560px; height: 44px; padding: 0 12px; border: 0; border-radius: 6px; font: 400 15px inherit; font-family: inherit; color: var(--color-ink, #1c2b4a); } .ds-bar-search:focus { outline: none; box-shadow: 0 0 0 2px var(--color-salmon, #f3b7a0); } .ds-bar nav { display: flex; gap: 24px; margin-left: auto; } .ds-bar nav a { color: #fff; text-decoration: none; } .ds-bar nav a:hover, .ds-bar nav a[aria-current] { color: var(--color-salmon, #f3b7a0); } .ds-bar a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .ds-bar-cta { padding: 10px 16px; border-radius: 6px; background: var(--color-signal, #c8391f); color: #fff; text-decoration: none; } .ds-bar-cta:hover { background: var(--color-signal-deep, #a92e18); }"
+    },
+    {
+      "name": "Pagination",
+      "kind": "nav",
+      "refersTo": "page-current",
+      "description": "Opens on a 3px ink rule; condensed numerals; current page as an ink fill.",
+      "html": "<nav class=\"ds-pages\"><span class=\"ds-range\">1–12 of 19</span><span class=\"ds-pg\" aria-current=\"page\">1</span><a class=\"ds-pg\" href=\"#\">2</a><a class=\"ds-next\" href=\"#\">Next</a></nav>",
+      "css": ".ds-pages { display: flex; align-items: center; gap: 4px; padding-top: 16px; border-top: 3px solid var(--color-ink, #1c2b4a); color: var(--color-ink, #1c2b4a); font: 600 15px 'Public Sans', ui-sans-serif, system-ui, sans-serif; } .ds-range { margin-right: auto; font-weight: 400; font-size: 14px; color: var(--color-ink-soft, #46536f); } .ds-pg { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 2px; color: inherit; text-decoration: none; font: 600 18px 'Archivo Narrow', 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; } a.ds-pg:hover { background: rgba(28,43,74,.1); } .ds-pg[aria-current] { background: var(--color-ink, #1c2b4a); color: #fff; } .ds-next { padding: 0 12px; color: inherit; text-decoration: none; text-underline-offset: 3px; } .ds-next:hover { text-decoration: underline; text-decoration-thickness: 2px; } .ds-pages a:focus-visible { outline: 3px solid var(--color-ink, #1c2b4a); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Pets & Animals Classifieds",
+    "overview": "Tailmates reads like the local paper's classified section rebuilt as a working marketplace. A navy ink shell bar frames every page; salmon newsprint carries the section index and section fronts; the warm off-white page is where the listings sit. Every animal is announced by a classified lede: bold condensed run-in caps that pack the facts an adopter scans for (\"BISCUIT — BEAGLE, M, 2 YRS. NEUTERED, VACCINATED.\"), followed by a quiet tabular fact row. Categories carry classification numbers (100 All animals, 110 Dogs, 120 Cats ... 160 Reptiles), and vets live in their own classified section rather than a separate product.\n\nThe density is that of a well-set paper: tight condensed headings, ruled rows, tabular figures, and photographs held to one plate ratio so the grid reads as a page, not a feed. Colour is semantic before it is decorative: each hue means one thing sitewide, and nothing borrows another's meaning.\n\nThe world refuses the pastel paw-print card grid with an orange \"Adopt don't shop\" hero.",
+    "keyCharacteristics": [
+      "Navy ink shell bar and footer; salmon index rail and section bands; warm paper ground.",
+      "Classified ledes in Archivo Narrow 700 caps; UI and body in Public Sans; figures always tabular.",
+      "Numbered category codes set in condensed semibold numerals.",
+      "Photos at one fixed 4:5 ratio everywhere.",
+      "Heavy 3px ink rules open sections; 1px hairlines separate rows.",
+      "One colour, one meaning: red acts, green confirms, amber waits, salmon classifies, ink selects."
+    ],
+    "rules": [
+      { "name": "The One Colour, One Meaning Rule", "body": "Red is the primary action, errors and destructive actions. Green is positive status. Amber is pending. Salmon is the classified stock. No hue doubles for another role, and category colours never stand in for status.", "section": "colors" },
+      { "name": "The Red Never Selects Rule", "body": "Selection, hover and focus are never red. Current state is a Deep Salmon fill (index rail) or an ink fill (pagination); checked choices take an ink border; focus is a 3px ink outline.", "section": "colors" },
+      { "name": "The No Green Buttons Rule", "body": "Positive actions such as \"Approve\" and \"Accept\" are ink buttons. Green appears only after the fact, as status.", "section": "colors" },
+      { "name": "The Classified Lede Rule", "body": "An animal is introduced by its lede, never by a bare name: name, em dash, breed, sex, age, then health facts, in condensed bold caps ending with a full stop.", "section": "typography" },
+      { "name": "The Tabular Figures Rule", "body": "Counts, fees, ages, codes and prices are set in tabular figures so columns of facts align.", "section": "typography" },
+      { "name": "The Rules, Not Cards Rule", "body": "Listings, vet rows, request rows and table rows are separated by rules on the page ground, not boxed in cards. Shadow is reserved for a panel that holds a form or menu.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do introduce every animal with its classified lede in Archivo Narrow 700 caps, and keep the fact row to town, size and fee.",
+      "Do hold every animal photo to the 4:5 plate, with the salmon no-photo plate as the fallback.",
+      "Do reserve the red button for the page's one primary action; use ink buttons for every other commit, including approve and accept.",
+      "Do show current state with a Deep Salmon fill on salmon or an ink fill on paper; show checked choices with an ink border.",
+      "Do open sections with the 3px ink rule and divide rows with 1px hairlines.",
+      "Do give categories their classification code (110 Dogs, 120 Cats ...) wherever a section is named.",
+      "Do set counts, fees and prices in tabular figures."
+    ],
+    "donts": [
+      "Don't use red for selection, hover, focus, or anything that is not a primary action, an error or a destructive action.",
+      "Don't make a green button; green is status after the fact.",
+      "Don't box listings in shadowed cards; separate them with space and rules.",
+      "Don't crop animal photos to any ratio other than 4:5.",
+      "Don't build the pastel paw-print card grid with an orange \"Adopt don't shop\" hero."
+    ]
+  }
+}

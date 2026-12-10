@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-lede: 'Archivo Narrow', 'Arial Narrow', ui-sans-serif, sans-serif;
+
+    /* One colour, one meaning. */
+    --color-ink: #1c2b4a;          /* shell, text */
+    --color-ink-soft: #46536f;     /* secondary text on light grounds */
+    --color-salmon: #f3b7a0;       /* classified newsprint: index rail, section bands */
+    --color-salmon-deep: #e89c81;  /* rules and hover on salmon */
+    --color-paper: #f7f5f0;        /* page ground */
+    --color-rule: #ddd8cc;         /* hairlines on paper */
+    --color-signal: #c8391f;       /* the primary action; also errors and destructive actions */
+    --color-signal-deep: #a92e18;
+    --color-go: #2f7a5b;           /* approved, accepted, yes */
+    --color-wait: #94600b;         /* pending */
+}
+
+@layer base {
+    html { background: var(--color-ink); }
+    body { @apply bg-paper font-sans text-ink antialiased; font-variant-numeric: tabular-nums; }
+    ::selection { background: var(--color-salmon); color: var(--color-ink); }
+    :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+    a { text-underline-offset: 3px; }
+    input, select, textarea { caret-color: var(--color-ink); accent-color: var(--color-ink); }
+    h1, h2, h3 { text-wrap: balance; }
+    * { scrollbar-color: #b9b3a5 transparent; }
+}
+
+/* The classified lede: bold condensed run-in caps. */
+@utility lede { @apply font-lede font-bold uppercase leading-[1.12] tracking-[0.005em]; }
+@utility heading { @apply font-lede font-bold tracking-[-0.01em] leading-[1.05]; }
+@utility code-num { @apply font-lede font-semibold tabular-nums; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-[15px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-signal text-white hover:bg-signal-deep; }
+@utility btn-ink { @apply btn bg-ink text-white hover:bg-[#2a3d63]; }
+@utility btn-quiet { @apply btn border border-ink/25 bg-white text-ink hover:border-ink/60; }
+@utility btn-sm { @apply px-3 py-1.5 text-sm; }
+
+@utility label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+@utility hint { @apply mt-1 text-sm text-ink-soft; }
+@utility error { @apply mt-1.5 text-sm font-medium text-signal; }
+@utility input {
+    @apply block w-full rounded-md border border-ink/25 bg-white px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-soft focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15;
+    &[aria-invalid="true"] { border-color: var(--color-signal); }
+}
+@utility section-rule { @apply border-t-[3px] border-ink pt-3; }
+
+@layer components {
+    .table-facts th { @apply py-2 pr-4 text-left text-sm font-medium text-ink-soft align-top; }
+    .table-facts td { @apply py-2 text-[15px] font-semibold; }
+    .table-facts tr + tr { @apply border-t border-rule; }
+
+    .data-table { @apply w-full text-left text-[15px]; }
+    .data-table th { @apply border-b-2 border-ink pb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft; }
+    .data-table td { @apply border-b border-rule py-3 pr-4 align-top; }
+}
