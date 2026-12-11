@@ -29,7 +29,7 @@ Adoption and aftercare in one place: the same site where you adopt an animal lis
 
 ## Capabilities and Constraints
 
-- Laravel 13 + Blade + Tailwind v4, MySQL, run through Laravel Sail (Docker) inside Ubuntu WSL2.
+- Laravel 13 + Blade + Bootstrap 5.3 (themed via CSS variables in resources/css/app.css), MySQL, run through Laravel Sail (Docker) inside Ubuntu WSL2.
 - Prices (adoption fees, vet services) are displayed only; payment happens offline. No payment gateway.
 - English only.
 

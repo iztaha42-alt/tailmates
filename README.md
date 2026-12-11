@@ -1,6 +1,6 @@
 # Tailmates
 
-A pet adoption marketplace built with Laravel 13, Blade and Tailwind CSS. School project.
+A pet adoption marketplace built with Laravel 13, Blade and Bootstrap 5. School project.
 
 - **Adopt:** browse animals by section (Dogs, Cats, Rabbits, Birds, Small pets, Reptiles), filter by size, sex, age and town, and send the lister an adoption request.
 - **List a pet:** anyone with an account can list an animal with a photo, then approve or decline requests. Approving one marks the animal adopted and declines the other pending requests.

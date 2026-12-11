@@ -1,132 +1,144 @@
 @php $times = \App\Http\Controllers\AppointmentController::TIMES; @endphp
 <x-layout title="Dashboard">
-    <div class="mx-auto max-w-[1440px] px-5 py-8 lg:px-10">
-        <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="tm-wrap py-5">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
             <div>
-                <h1 class="heading text-[clamp(2rem,4vw,2.75rem)]">Hello, {{ $user->name }}</h1>
-                <p class="mt-1 text-ink-soft">{{ $user->isVet() ? 'Your clinic, appointments and adoptions in one place.' : 'Your listings, requests and vet appointments in one place.' }}</p>
+                <h1 class="tm-heading tm-title mb-1">Hello, {{ $user->name }}</h1>
+                <p class="text-ink-soft mb-0">{{ $user->isVet() ? 'Your clinic, appointments and adoptions in one place.' : 'Your listings, requests and vet appointments in one place.' }}</p>
             </div>
-            <div class="flex gap-3">
-                @if ($user->isVet())<a href="{{ route('vet-profile.edit') }}" class="btn-quiet">Edit clinic &amp; services</a>@endif
-                <a href="{{ route('animals.create') }}" class="btn-primary"><x-icon name="plus" class="size-4" />List a pet</a>
+            <div class="d-flex flex-wrap gap-2">
+                @if ($user->isVet())<a href="{{ route('vet-profile.edit') }}" class="btn btn-outline-dark">Edit clinic &amp; services</a>@endif
+                <a href="{{ route('animals.create') }}" class="btn btn-primary"><x-icon name="plus" class="icon-sm" />List a pet</a>
             </div>
         </div>
 
         @if ($user->isVet())
-            <section class="mt-10" aria-labelledby="clinic-h">
-                <h2 id="clinic-h" class="heading section-rule text-2xl">Appointment requests @if($vet)— {{ $vet->clinic_name }}@endif</h2>
+            <section class="mt-5" aria-labelledby="clinic-h">
+                <h2 id="clinic-h" class="tm-heading tm-h3 section-rule">Appointment requests @if($vet)— {{ $vet->clinic_name }}@endif</h2>
                 @if (!$vet)
-                    <p class="mt-3 text-ink-soft">Set up your clinic so pet owners can find and book you. <a href="{{ route('vet-profile.edit') }}" class="font-semibold text-ink underline">Set up clinic</a></p>
+                    <p class="text-ink-soft mt-3">Set up your clinic so pet owners can find and book you. <a href="{{ route('vet-profile.edit') }}" class="fw-semibold">Set up clinic</a></p>
                 @elseif ($clinicAppointments->isEmpty())
-                    <p class="mt-3 text-ink-soft">No appointment requests yet. They appear here as soon as someone books.</p>
+                    <p class="text-ink-soft mt-3">No appointment requests yet. They appear here as soon as someone books.</p>
                 @else
-                    <div class="overflow-x-auto"><table class="data-table mt-4 min-w-[720px]">
-                        <thead><tr><th>Pet</th><th>Service</th><th>Requested for</th><th>Owner</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-tm table-hover" style="min-width: 720px">
+                            <thead><tr><th>Pet</th><th>Service</th><th>Requested for</th><th>Owner</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                            <tbody>
+                            @foreach ($clinicAppointments as $a)
+                                <tr>
+                                    <td><p class="fw-semibold mb-0">{{ $a->pet_name }}</p><p class="small text-ink-soft mb-0">{{ $a->pet_species }}</p>@if($a->notes)<p class="small mt-1 mb-0" style="max-width: 20rem">{{ $a->notes }}</p>@endif</td>
+                                    <td>{{ $a->service->name }}</td>
+                                    <td class="text-nowrap">{{ $a->preferred_date->format('D j M Y') }}<br><span class="small text-ink-soft">{{ $times[$a->preferred_time] ?? $a->preferred_time }}</span></td>
+                                    <td>{{ $a->owner->name }}<br><span class="small text-ink-soft">{{ $a->owner->email }}</span></td>
+                                    <td><x-status :status="$a->status" :labels="\App\Models\Appointment::STATUSES" /></td>
+                                    <td class="text-end">
+                                        @if ($a->status === 'pending')
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <form method="post" action="{{ route('appointments.update', $a) }}">@csrf @method('patch')<input type="hidden" name="status" value="accepted"><button class="btn btn-dark btn-sm">Accept</button></form>
+                                                <form method="post" action="{{ route('appointments.update', $a) }}">@csrf @method('patch')<input type="hidden" name="status" value="declined"><button class="btn btn-outline-dark btn-sm">Decline</button></form>
+                                            </div>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+        @endif
+
+        <section class="mt-5" aria-labelledby="incoming-h">
+            <h2 id="incoming-h" class="tm-heading tm-h3 section-rule">Requests for your animals</h2>
+            @if ($incoming->isEmpty())
+                <p class="text-ink-soft mt-3">No adoption requests yet. When someone asks to adopt one of your animals, it shows here.</p>
+            @else
+                <div class="table-responsive mt-3">
+                    <table class="table table-tm table-hover" style="min-width: 720px">
+                        <thead><tr><th>Animal</th><th>From</th><th>Message</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
-                        @foreach ($clinicAppointments as $a)
+                        @foreach ($incoming as $r)
                             <tr>
-                                <td><p class="font-semibold">{{ $a->pet_name }}</p><p class="text-sm text-ink-soft">{{ $a->pet_species }}</p>@if($a->notes)<p class="mt-1 max-w-xs text-sm">{{ $a->notes }}</p>@endif</td>
-                                <td>{{ $a->service->name }}</td>
-                                <td class="whitespace-nowrap">{{ $a->preferred_date->format('D j M Y') }}<br><span class="text-sm text-ink-soft">{{ $times[$a->preferred_time] ?? $a->preferred_time }}</span></td>
-                                <td>{{ $a->owner->name }}<br><span class="text-sm text-ink-soft">{{ $a->owner->email }}</span></td>
-                                <td><x-status :status="$a->status" :labels="\App\Models\Appointment::STATUSES" /></td>
-                                <td class="text-right">
-                                    @if ($a->status === 'pending')
-                                        <div class="flex justify-end gap-2">
-                                            <form method="post" action="{{ route('appointments.update', $a) }}">@csrf @method('patch')<input type="hidden" name="status" value="accepted"><button class="btn-ink btn-sm">Accept</button></form>
-                                            <form method="post" action="{{ route('appointments.update', $a) }}">@csrf @method('patch')<input type="hidden" name="status" value="declined"><button class="btn-quiet btn-sm">Decline</button></form>
+                                <td class="fw-semibold"><a href="{{ route('animals.show', $r->animal) }}">{{ $r->animal->name }}</a></td>
+                                <td>{{ $r->adopter->name }}<br><span class="small text-ink-soft">{{ $r->adopter->email }}@if($r->phone) · {{ $r->phone }}@endif</span></td>
+                                <td style="max-width: 28rem">{{ $r->message }}</td>
+                                <td><x-status :status="$r->status" :labels="\App\Models\AdoptionRequest::STATUSES" /></td>
+                                <td class="text-end">
+                                    @if ($r->status === 'pending' && $r->animal->status !== 'adopted')
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <form method="post" action="{{ route('adoption-requests.update', $r) }}" data-confirm="Approve {{ $r->adopter->name }}? {{ $r->animal->name }} will be marked adopted and other pending requests declined.">@csrf @method('patch')<input type="hidden" name="status" value="approved"><button class="btn btn-dark btn-sm">Approve</button></form>
+                                            <form method="post" action="{{ route('adoption-requests.update', $r) }}">@csrf @method('patch')<input type="hidden" name="status" value="declined"><button class="btn btn-outline-dark btn-sm">Decline</button></form>
                                         </div>
                                     @endif
                                 </td>
                             </tr>
                         @endforeach
                         </tbody>
-                    </table></div>
-                @endif
-            </section>
-        @endif
-
-        <section class="mt-10" aria-labelledby="incoming-h">
-            <h2 id="incoming-h" class="heading section-rule text-2xl">Requests for your animals</h2>
-            @if ($incoming->isEmpty())
-                <p class="mt-3 text-ink-soft">No adoption requests yet. When someone asks to adopt one of your animals, it shows here.</p>
-            @else
-                <div class="overflow-x-auto"><table class="data-table mt-4 min-w-[720px]">
-                    <thead><tr><th>Animal</th><th>From</th><th>Message</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
-                    <tbody>
-                    @foreach ($incoming as $r)
-                        <tr>
-                            <td class="font-semibold"><a href="{{ route('animals.show', $r->animal) }}" class="underline">{{ $r->animal->name }}</a></td>
-                            <td>{{ $r->adopter->name }}<br><span class="text-sm text-ink-soft">{{ $r->adopter->email }}@if($r->phone) · {{ $r->phone }}@endif</span></td>
-                            <td class="max-w-md">{{ $r->message }}</td>
-                            <td><x-status :status="$r->status" :labels="\App\Models\AdoptionRequest::STATUSES" /></td>
-                            <td class="text-right">
-                                @if ($r->status === 'pending' && $r->animal->status !== 'adopted')
-                                    <div class="flex justify-end gap-2">
-                                        <form method="post" action="{{ route('adoption-requests.update', $r) }}" data-confirm="Approve {{ $r->adopter->name }}? {{ $r->animal->name }} will be marked adopted and other pending requests declined.">@csrf @method('patch')<input type="hidden" name="status" value="approved"><button class="btn-ink btn-sm">Approve</button></form>
-                                        <form method="post" action="{{ route('adoption-requests.update', $r) }}">@csrf @method('patch')<input type="hidden" name="status" value="declined"><button class="btn-quiet btn-sm">Decline</button></form>
-                                    </div>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table></div>
+                    </table>
+                </div>
             @endif
         </section>
 
-        <section class="mt-10" aria-labelledby="mine-h">
-            <h2 id="mine-h" class="heading section-rule text-2xl">Your listings</h2>
+        <section class="mt-5" aria-labelledby="mine-h">
+            <h2 id="mine-h" class="tm-heading tm-h3 section-rule">Your listings</h2>
             @if ($myAnimals->isEmpty())
-                <p class="mt-3 text-ink-soft">You haven't listed an animal. <a href="{{ route('animals.create') }}" class="font-semibold text-ink underline">List a pet</a> — it's free.</p>
+                <p class="text-ink-soft mt-3">You haven't listed an animal. <a href="{{ route('animals.create') }}" class="fw-semibold">List a pet</a> — it's free.</p>
             @else
-                <ul class="mt-4 grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 mt-0">
                     @foreach ($myAnimals as $a)
-                        <li class="flex items-center gap-4 border-b border-rule py-3">
-                            <x-photo :animal="$a" class="w-16 shrink-0 rounded" />
-                            <div class="min-w-0 flex-1">
-                                <a href="{{ route('animals.show', $a) }}" class="lede block truncate text-lg hover:underline">{{ $a->name }}</a>
-                                <p class="text-sm text-ink-soft">{{ $a->category->name }} · {{ \App\Models\Animal::STATUSES[$a->status] }}@if($a->pending_count) · <span class="font-semibold text-wait">{{ $a->pending_count }} waiting</span>@endif</p>
+                        <div class="col">
+                            <div class="card h-100">
+                                <div class="card-body d-flex align-items-center gap-3 p-2 pe-3">
+                                    <x-photo :animal="$a" class="tm-thumb" />
+                                    <div class="flex-grow-1" style="min-width: 0">
+                                        <a href="{{ route('animals.show', $a) }}" class="tm-lede fs-5 d-block text-truncate link-quiet">{{ $a->name }}</a>
+                                        <p class="small text-ink-soft mb-0">{{ $a->category->name }} · {{ \App\Models\Animal::STATUSES[$a->status] }}@if($a->pending_count) · <span class="badge badge-status bg-warning-subtle text-warning-emphasis">{{ $a->pending_count }} waiting</span>@endif</p>
+                                    </div>
+                                    <a href="{{ route('animals.edit', $a) }}" class="btn btn-outline-dark btn-sm"><x-icon name="pencil" class="icon-xs" />Edit</a>
+                                </div>
                             </div>
-                            <a href="{{ route('animals.edit', $a) }}" class="text-sm font-semibold underline">Edit</a>
-                        </li>
+                        </div>
                     @endforeach
-                </ul>
+                </div>
             @endif
         </section>
 
-        <div class="mt-10 grid gap-10 lg:grid-cols-2">
-            <section aria-labelledby="sent-h">
-                <h2 id="sent-h" class="heading section-rule text-2xl">Your adoption requests</h2>
+        <div class="row g-4 g-lg-5 mt-0">
+            <section class="col-lg-6" aria-labelledby="sent-h">
+                <h2 id="sent-h" class="tm-heading tm-h3 section-rule">Your adoption requests</h2>
+                <ul class="list-group list-group-flush" style="--bs-list-group-bg: transparent; --bs-list-group-item-padding-x: 0">
                 @forelse ($sent as $r)
-                    <div class="flex items-center gap-4 border-b border-rule py-3">
-                        <x-photo :animal="$r->animal" class="w-14 shrink-0 rounded" />
-                        <div class="min-w-0 flex-1">
-                            <a href="{{ route('animals.show', $r->animal) }}" class="font-semibold hover:underline">{{ $r->animal->name }}</a>
-                            <p class="text-sm text-ink-soft">Listed by {{ $r->animal->owner->name }} · sent {{ $r->created_at->diffForHumans() }}</p>
+                    <li class="list-group-item d-flex align-items-center gap-3">
+                        <x-photo :animal="$r->animal" class="tm-thumb-sm" />
+                        <div class="flex-grow-1" style="min-width: 0">
+                            <a href="{{ route('animals.show', $r->animal) }}" class="fw-semibold link-quiet">{{ $r->animal->name }}</a>
+                            <p class="small text-ink-soft mb-0">Listed by {{ $r->animal->owner->name }} · sent {{ $r->created_at->diffForHumans() }}</p>
                         </div>
                         <x-status :status="$r->status" :labels="\App\Models\AdoptionRequest::STATUSES" />
                         @if ($r->status === 'pending')
-                            <form method="post" action="{{ route('adoption-requests.destroy', $r) }}" data-confirm="Withdraw your request for {{ $r->animal->name }}?">@csrf @method('delete')<button class="text-sm font-semibold text-ink-soft underline hover:text-signal">Withdraw</button></form>
+                            <form method="post" action="{{ route('adoption-requests.destroy', $r) }}" data-confirm="Withdraw your request for {{ $r->animal->name }}?">@csrf @method('delete')<button class="btn btn-link btn-sm text-danger p-0">Withdraw</button></form>
                         @endif
-                    </div>
+                    </li>
                 @empty
-                    <p class="mt-3 text-ink-soft">You haven't asked to adopt anyone yet. <a href="{{ route('animals.index') }}" class="font-semibold text-ink underline">Browse animals</a></p>
+                    <li class="list-group-item text-ink-soft">You haven't asked to adopt anyone yet. <a href="{{ route('animals.index') }}" class="fw-semibold">Browse animals</a></li>
                 @endforelse
+                </ul>
             </section>
-            <section aria-labelledby="appt-h">
-                <h2 id="appt-h" class="heading section-rule text-2xl">Your vet appointments</h2>
+            <section class="col-lg-6" aria-labelledby="appt-h">
+                <h2 id="appt-h" class="tm-heading tm-h3 section-rule">Your vet appointments</h2>
+                <ul class="list-group list-group-flush" style="--bs-list-group-bg: transparent; --bs-list-group-item-padding-x: 0">
                 @forelse ($myAppointments as $a)
-                    <div class="flex items-center gap-4 border-b border-rule py-3">
-                        <div class="min-w-0 flex-1">
-                            <p class="font-semibold">{{ $a->service->name }} for {{ $a->pet_name }}</p>
-                            <p class="text-sm text-ink-soft"><a href="{{ route('vets.show', $a->service->vetProfile) }}" class="underline">{{ $a->service->vetProfile->clinic_name }}</a> · {{ $a->preferred_date->format('D j M') }} · {{ $times[$a->preferred_time] ?? $a->preferred_time }}</p>
+                    <li class="list-group-item d-flex align-items-center gap-3">
+                        <div class="flex-grow-1" style="min-width: 0">
+                            <p class="fw-semibold mb-0">{{ $a->service->name }} for {{ $a->pet_name }}</p>
+                            <p class="small text-ink-soft mb-0"><a href="{{ route('vets.show', $a->service->vetProfile) }}">{{ $a->service->vetProfile->clinic_name }}</a> · {{ $a->preferred_date->format('D j M') }} · {{ $times[$a->preferred_time] ?? $a->preferred_time }}</p>
                         </div>
                         <x-status :status="$a->status" :labels="\App\Models\Appointment::STATUSES" />
-                    </div>
+                    </li>
                 @empty
-                    <p class="mt-3 text-ink-soft">No appointments yet. <a href="{{ route('vets.index') }}" class="font-semibold text-ink underline">Find a vet</a></p>
+                    <li class="list-group-item text-ink-soft">No appointments yet. <a href="{{ route('vets.index') }}" class="fw-semibold">Find a vet</a></li>
                 @endforelse
+                </ul>
             </section>
         </div>
     </div>

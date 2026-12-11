@@ -1,37 +1,35 @@
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="Pages" class="flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-ink pt-4">
-        <p class="text-sm text-ink-soft">
+    <nav role="navigation" aria-label="Pages" class="d-flex flex-wrap align-items-center justify-content-between gap-3 section-rule">
+        <p class="small text-ink-soft mb-0">
             {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} of {{ $paginator->total() }}
         </p>
-        <ul class="flex items-center gap-1">
-            <li>
+        <ul class="pagination flex-wrap mb-0">
+            <li @class(['page-item', 'disabled' => $paginator->onFirstPage()])>
                 @if ($paginator->onFirstPage())
-                    <span class="flex h-10 items-center gap-1.5 px-3 font-semibold text-ink-soft/60" aria-disabled="true"><x-icon name="arrow-left" class="size-4" />Previous</span>
+                    <span class="page-link" aria-disabled="true"><x-icon name="arrow-left" class="icon-sm" />Previous</span>
                 @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="flex h-10 items-center gap-1.5 px-3 font-semibold hover:underline decoration-2"><x-icon name="arrow-left" class="size-4" />Previous</a>
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="page-link"><x-icon name="arrow-left" class="icon-sm" />Previous</a>
                 @endif
             </li>
             @foreach ($elements as $element)
                 @if (is_string($element))
-                    <li><span class="flex h-10 items-center px-2 text-ink-soft">{{ $element }}</span></li>
+                    <li class="page-item disabled"><span class="page-link">{{ $element }}</span></li>
                 @endif
                 @if (is_array($element))
                     @foreach ($element as $page => $url)
-                        <li>
-                            @if ($page == $paginator->currentPage())
-                                <span aria-current="page" class="code-num flex size-10 items-center justify-center rounded-sm bg-ink text-lg text-white">{{ $page }}</span>
-                            @else
-                                <a href="{{ $url }}" aria-label="Page {{ $page }}" class="code-num flex size-10 items-center justify-center rounded-sm text-lg hover:bg-ink/10">{{ $page }}</a>
-                            @endif
-                        </li>
+                        @if ($page == $paginator->currentPage())
+                            <li class="page-item active" aria-current="page"><span class="page-link page-num">{{ $page }}</span></li>
+                        @else
+                            <li class="page-item"><a href="{{ $url }}" aria-label="Page {{ $page }}" class="page-link page-num">{{ $page }}</a></li>
+                        @endif
                     @endforeach
                 @endif
             @endforeach
-            <li>
+            <li @class(['page-item', 'disabled' => !$paginator->hasMorePages()])>
                 @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="flex h-10 items-center gap-1.5 px-3 font-semibold hover:underline decoration-2">Next<x-icon name="arrow-right" class="size-4" /></a>
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="page-link">Next<x-icon name="arrow-right" class="icon-sm" /></a>
                 @else
-                    <span class="flex h-10 items-center gap-1.5 px-3 font-semibold text-ink-soft/60" aria-disabled="true">Next<x-icon name="arrow-right" class="size-4" /></span>
+                    <span class="page-link" aria-disabled="true">Next<x-icon name="arrow-right" class="icon-sm" /></span>
                 @endif
             </li>
         </ul>

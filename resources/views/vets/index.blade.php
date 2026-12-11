@@ -1,55 +1,59 @@
 <x-layout title="Find a vet">
     <section class="bg-salmon">
-        <div class="mx-auto max-w-[1440px] px-5 py-10 lg:px-10">
-            <h1 class="heading text-[clamp(2.25rem,5vw,3.75rem)]">Services: Veterinary</h1>
-            <p class="mt-2 max-w-[56ch] text-lg text-ink/80">Clinics publish their services and prices here. Choose one, suggest a day, and the clinic confirms your appointment.</p>
-            <form method="get" class="mt-6 flex max-w-3xl flex-col gap-3 sm:flex-row">
-                <div class="flex-1"><label for="v-q" class="sr-only">Service or clinic</label>
-                    <input id="v-q" name="q" value="{{ $filters['q'] ?? '' }}" type="search" placeholder="Service or clinic, e.g. vaccination" class="input"></div>
-                <div class="sm:w-56"><label for="v-city" class="sr-only">Town</label>
-                    <select id="v-city" name="city" class="input">
+        <div class="tm-wrap py-5">
+            <h1 class="tm-heading mb-2" style="font-size: clamp(2.25rem, 5vw, 3.75rem)">Services: Veterinary</h1>
+            <p class="fs-5 mb-0" style="max-width: 56ch; opacity: .85">Clinics publish their services and prices here. Choose one, suggest a day, and the clinic confirms your appointment.</p>
+            <form method="get" class="row g-2 mt-3" style="max-width: 48rem">
+                <div class="col-sm"><label for="v-q" class="visually-hidden">Service or clinic</label>
+                    <input id="v-q" name="q" value="{{ $filters['q'] ?? '' }}" type="search" placeholder="Service or clinic, e.g. vaccination" class="form-control"></div>
+                <div class="col-sm-4"><label for="v-city" class="visually-hidden">Town</label>
+                    <select id="v-city" name="city" class="form-select">
                         <option value="">All towns</option>
                         @foreach ($cities as $city)<option @selected(($filters['city'] ?? '') === $city)>{{ $city }}</option>@endforeach
                     </select></div>
-                <button class="btn-ink"><x-icon name="search" class="size-[18px]" />Search</button>
+                <div class="col-sm-auto d-grid"><button class="btn btn-dark"><x-icon name="search" class="icon-md" />Search</button></div>
             </form>
         </div>
     </section>
 
-    <div class="mx-auto max-w-[1440px] px-5 py-10 lg:px-10">
-        <p class="text-ink-soft">{{ $vets->total() }} {{ str('clinic')->plural($vets->total()) }}</p>
-        <ul class="mt-3 border-t-[3px] border-ink">
+    <div class="tm-wrap py-5">
+        <p class="text-ink-soft mb-3">{{ $vets->total() }} {{ str('clinic')->plural($vets->total()) }}</p>
+        <div class="d-grid gap-4">
             @forelse ($vets as $vet)
-                <li class="grid gap-5 border-b border-rule py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-12">
-                    <div>
-                        <h2 class="lede text-2xl"><a href="{{ route('vets.show', $vet) }}" class="hover:underline decoration-2">{{ $vet->clinic_name }} — {{ $vet->city }}.</a></h2>
-                        <p class="mt-1 font-semibold">{{ $vet->species_treated }}</p>
-                        <p class="mt-2 max-w-[60ch] text-ink-soft">{{ $vet->bio }}</p>
-                        <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
-                            @if ($vet->address)<span class="flex items-center gap-1.5"><x-icon name="pin" class="size-4" />{{ $vet->address }}</span>@endif
-                            @if ($vet->opening_hours)<span class="flex items-center gap-1.5"><x-icon name="clock" class="size-4" />{{ $vet->opening_hours }}</span>@endif
-                        </p>
+                <article class="card shadow-tm border-0">
+                    <div class="card-body p-4">
+                        <div class="row g-4 g-lg-5">
+                            <div class="col-lg-5">
+                                <h2 class="tm-lede fs-4 mb-1"><a href="{{ route('vets.show', $vet) }}" class="link-quiet">{{ $vet->clinic_name }} — {{ $vet->city }}.</a></h2>
+                                <p class="fw-semibold mb-2">{{ $vet->species_treated }}</p>
+                                <p class="text-ink-soft mb-3" style="max-width: 60ch">{{ $vet->bio }}</p>
+                                <p class="d-flex flex-wrap column-gap-4 row-gap-1 small text-ink-soft mb-0">
+                                    @if ($vet->address)<span class="d-inline-flex align-items-center gap-1"><x-icon name="pin" class="icon-sm" />{{ $vet->address }}</span>@endif
+                                    @if ($vet->opening_hours)<span class="d-inline-flex align-items-center gap-1"><x-icon name="clock" class="icon-sm" />{{ $vet->opening_hours }}</span>@endif
+                                </p>
+                            </div>
+                            <div class="col-lg-7">
+                                <table class="table table-tm mb-0">
+                                    <thead><tr><th scope="col">Service</th><th scope="col" class="text-end">Time</th><th scope="col" class="text-end">Price</th></tr></thead>
+                                    <tbody>
+                                    @foreach ($vet->services->take(4) as $s)
+                                        <tr><td class="fw-semibold">{{ $s->name }}</td><td class="text-end text-ink-soft">{{ $s->duration_minutes }} min</td><td class="text-end fw-semibold">{{ $s->priceLabel() }}</td></tr>
+                                    @endforeach
+                                    </tbody>
+                                </table>
+                                <a href="{{ route('vets.show', $vet) }}" class="btn btn-dark mt-3">View clinic &amp; book <x-icon name="arrow-right" class="icon-sm" /></a>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <table class="data-table">
-                            <thead><tr><th scope="col">Service</th><th scope="col" class="text-right">Time</th><th scope="col" class="text-right">Price</th></tr></thead>
-                            <tbody>
-                            @foreach ($vet->services->take(4) as $s)
-                                <tr><td class="font-semibold">{{ $s->name }}</td><td class="text-right text-ink-soft">{{ $s->duration_minutes }} min</td><td class="text-right font-semibold">{{ $s->priceLabel() }}</td></tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                        <a href="{{ route('vets.show', $vet) }}" class="btn-ink mt-4">View clinic &amp; book <x-icon name="arrow-right" class="size-4" /></a>
-                    </div>
-                </li>
+                </article>
             @empty
-                <li class="py-8">
-                    <h2 class="lede text-2xl">No clinics match that search.</h2>
-                    <p class="mt-2 text-ink-soft">Try a different service or town.</p>
-                    <a href="{{ route('vets.index') }}" class="btn-quiet mt-4">Show all clinics</a>
-                </li>
+                <div class="section-rule py-3">
+                    <h2 class="tm-lede fs-4">No clinics match that search.</h2>
+                    <p class="text-ink-soft">Try a different service or town.</p>
+                    <a href="{{ route('vets.index') }}" class="btn btn-outline-dark">Show all clinics</a>
+                </div>
             @endforelse
-        </ul>
-        <div class="mt-8">{{ $vets->links() }}</div>
+        </div>
+        <div class="mt-5">{{ $vets->links() }}</div>
     </div>
 </x-layout>

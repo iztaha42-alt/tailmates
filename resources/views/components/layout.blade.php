@@ -8,89 +8,104 @@
     <meta name="description" content="Tailmates: browse animals looking for a home by category, list a pet for adoption, and find vets offering services.">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col">
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
+<body class="d-flex flex-column min-vh-100">
+<a href="#main" class="visually-hidden-focusable position-absolute top-0 start-0 m-3 px-3 py-2 bg-white rounded" style="z-index: 1080">Skip to content</a>
 
-<header class="bg-ink text-white">
-    <div class="mx-auto flex h-[72px] max-w-[1440px] items-center gap-4 px-5 lg:gap-8 lg:px-10">
-        <a href="{{ route('home') }}" class="heading shrink-0 text-[30px] text-white no-underline">Tailmates</a>
+<nav class="navbar navbar-expand-lg navbar-tm" aria-label="Main">
+    <div class="tm-wrap w-100 d-flex flex-wrap align-items-center gap-3 gap-lg-4">
+        <a href="{{ route('home') }}" class="navbar-brand me-0">Tailmates</a>
 
-        <form action="{{ route('animals.index') }}" method="get" role="search" class="hidden max-w-[560px] flex-1 md:block">
-            <label for="site-search" class="sr-only">Search animals</label>
-            <div class="relative">
-                <x-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ink-soft" />
+        <form action="{{ route('animals.index') }}" method="get" role="search" class="d-none d-md-block flex-grow-1" style="max-width: 560px">
+            <label for="site-search" class="visually-hidden">Search animals</label>
+            <div class="search-wrap">
+                <x-icon name="search" />
                 <input id="site-search" name="q" value="{{ request()->routeIs('animals.index') ? request('q') : '' }}" type="search"
-                       placeholder="Search names, breeds or towns" class="h-11 w-full rounded-md border-0 bg-white pl-10 pr-3 text-[15px] text-ink placeholder:text-ink-soft focus:outline-none focus:ring-2 focus:ring-salmon">
+                       placeholder="Search names, breeds or towns" class="form-control search-input">
             </div>
         </form>
 
-        <nav aria-label="Main" class="ml-auto hidden items-center gap-6 text-[15px] font-semibold lg:flex">
-            <a href="{{ route('animals.index') }}" @class(['hover:text-salmon', 'text-salmon' => request()->routeIs('animals.*')])>Adopt</a>
-            <a href="{{ route('vets.index') }}" @class(['hover:text-salmon', 'text-salmon' => request()->routeIs('vets.*')])>Vets</a>
-            @auth
-                <a href="{{ route('dashboard') }}" @class(['hover:text-salmon', 'text-salmon' => request()->routeIs('dashboard', 'vet-profile.*')])>Dashboard</a>
-                <form action="{{ route('logout') }}" method="post">@csrf<button class="font-semibold hover:text-salmon">Sign out</button></form>
-            @else
-                <a href="{{ route('login') }}" class="hover:text-salmon">Sign in</a>
-            @endauth
-            <a href="{{ route('animals.create') }}" class="btn-primary"><x-icon name="plus" class="size-4" />List a pet</a>
-        </nav>
+        <a href="{{ route('animals.create') }}" class="btn btn-primary btn-sm ms-auto d-lg-none"><x-icon name="plus" class="icon-sm" />List a pet</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
+            <x-icon name="menu" /> Menu
+        </button>
 
-        <a href="{{ route('animals.create') }}" class="btn-primary btn-sm ml-auto lg:hidden"><x-icon name="plus" class="size-4" />List a pet</a>
-        <details class="group relative lg:hidden">
-            <summary class="flex cursor-pointer list-none items-center gap-2 rounded-md px-3 py-2 font-semibold hover:bg-white/10 [&::-webkit-details-marker]:hidden">
-                <x-icon name="menu" class="size-5" /> Menu
-            </summary>
-            <div class="absolute right-0 z-30 mt-2 w-64 rounded-md bg-white p-2 text-ink shadow-[0_12px_32px_-8px_rgba(28,43,74,.35)]">
-                <form action="{{ route('animals.index') }}" method="get" class="p-2 md:hidden">
-                    <label for="m-search" class="sr-only">Search animals</label>
-                    <input id="m-search" name="q" type="search" placeholder="Search animals" class="input">
-                </form>
-                <a href="{{ route('animals.index') }}" class="block rounded px-3 py-2.5 font-semibold hover:bg-paper">Adopt</a>
-                <a href="{{ route('vets.index') }}" class="block rounded px-3 py-2.5 font-semibold hover:bg-paper">Vets</a>
+        <div class="collapse navbar-collapse flex-grow-0 ms-lg-auto" id="main-nav">
+            <form action="{{ route('animals.index') }}" method="get" role="search" class="d-md-none mb-2">
+                <label for="m-search" class="visually-hidden">Search animals</label>
+                <input id="m-search" name="q" type="search" placeholder="Search animals" class="form-control">
+            </form>
+            <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a href="{{ route('animals.index') }}" @class(['nav-link', 'active' => request()->routeIs('animals.*')]) @if(request()->routeIs('animals.*')) aria-current="page" @endif>Adopt</a></li>
+                <li class="nav-item"><a href="{{ route('vets.index') }}" @class(['nav-link', 'active' => request()->routeIs('vets.*')]) @if(request()->routeIs('vets.*')) aria-current="page" @endif>Vets</a></li>
                 @auth
-                    <a href="{{ route('dashboard') }}" class="block rounded px-3 py-2.5 font-semibold hover:bg-paper">Dashboard</a>
-                    <form action="{{ route('logout') }}" method="post">@csrf<button class="block w-full rounded px-3 py-2.5 text-left font-semibold hover:bg-paper">Sign out</button></form>
+                    <li class="nav-item"><a href="{{ route('dashboard') }}" @class(['nav-link', 'active' => request()->routeIs('dashboard', 'vet-profile.*')])>Dashboard</a></li>
+                    <li class="nav-item">
+                        <form action="{{ route('logout') }}" method="post">@csrf<button class="nav-link">Sign out</button></form>
+                    </li>
                 @else
-                    <a href="{{ route('login') }}" class="block rounded px-3 py-2.5 font-semibold hover:bg-paper">Sign in</a>
+                    <li class="nav-item"><a href="{{ route('login') }}" @class(['nav-link', 'active' => request()->routeIs('login')])>Sign in</a></li>
                 @endauth
-                <a href="{{ route('animals.create') }}" class="btn-primary mt-2 w-full">List a pet</a>
-            </div>
-        </details>
+                <li class="nav-item d-none d-lg-block ms-lg-2">
+                    <a href="{{ route('animals.create') }}" class="btn btn-primary"><x-icon name="plus" class="icon-sm" />List a pet</a>
+                </li>
+            </ul>
+        </div>
     </div>
-</header>
+</nav>
 
 @if (session('status') || session('error'))
-    <div role="status" @class(['border-b', 'bg-[#e3f0ea] border-go/30 text-[#1d5540]' => session('status'), 'bg-[#fbe4dd] border-signal/30 text-signal-deep' => session('error')])>
-        <p class="mx-auto flex max-w-[1440px] items-center gap-2 px-5 py-3 text-[15px] font-semibold lg:px-10">
-            <x-icon :name="session('error') ? 'alert' : 'check'" class="size-[18px] shrink-0" />
+    <div role="status" @class(['alert alert-band alert-dismissible fade show', 'alert-success' => session('status'), 'alert-danger' => session('error')])>
+        <div class="tm-wrap d-flex align-items-center gap-2">
+            <x-icon :name="session('error') ? 'alert' : 'check'" class="icon-md" />
             {{ session('status') ?? session('error') }}
-        </p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
     </div>
 @endif
 
-<main id="main" class="flex-1">
+<main id="main" class="flex-grow-1">
     {{ $slot }}
 </main>
 
-<footer class="bg-ink text-white/80">
-    <div class="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-10 text-sm lg:flex-row lg:items-start lg:justify-between lg:px-10">
-        <div class="max-w-xl">
-            <p class="heading text-2xl text-white">Tailmates</p>
-            <p class="mt-2">Adopt an animal, rehome one, and find a vet to look after it. Fees and prices are shown for information; payment is arranged directly with the lister or clinic.</p>
-        </div>
-        <div class="flex gap-10">
-            <ul class="space-y-2">
-                <li><a href="{{ route('animals.index') }}" class="hover:text-white">Browse animals</a></li>
-                <li><a href="{{ route('animals.create') }}" class="hover:text-white">List a pet</a></li>
-            </ul>
-            <ul class="space-y-2">
-                <li><a href="{{ route('vets.index') }}" class="hover:text-white">Find a vet</a></li>
-                <li><a href="{{ route('register', ['as' => 'vet']) }}" class="hover:text-white">Join as a vet</a></li>
-            </ul>
+<footer class="bg-ink footer-tm">
+    <div class="tm-wrap py-5 small">
+        <div class="row g-4 justify-content-between">
+            <div class="col-lg-6">
+                <p class="tm-heading fs-3 text-white mb-2">Tailmates</p>
+                <p class="mb-0">Adopt an animal, rehome one, and find a vet to look after it. Fees and prices are shown for information; payment is arranged directly with the lister or clinic.</p>
+            </div>
+            <div class="col-lg-auto d-flex gap-5">
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                    <li><a href="{{ route('animals.index') }}">Browse animals</a></li>
+                    <li><a href="{{ route('animals.create') }}">List a pet</a></li>
+                </ul>
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                    <li><a href="{{ route('vets.index') }}">Find a vet</a></li>
+                    <li><a href="{{ route('register', ['as' => 'vet']) }}">Join as a vet</a></li>
+                </ul>
+            </div>
         </div>
     </div>
-    <p class="mx-auto max-w-[1440px] border-t border-white/15 px-5 py-4 text-xs text-white/60 lg:px-10">School project with demo data: people, animals and clinics are invented. Animal photos from Wikimedia Commons; each listing links its source.</p>
+    <div class="border-top border-white-15">
+        <p class="tm-wrap py-3 mb-0 text-white-50" style="font-size: .75rem">School project with demo data: people, animals and clinics are invented. Animal photos from Wikimedia Commons; each listing links its source.</p>
+    </div>
 </footer>
+
+{{-- Shared confirmation dialog for forms with data-confirm (see resources/js/app.js). --}}
+<div class="modal fade" id="confirm-modal" tabindex="-1" aria-labelledby="confirm-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-tm">
+            <div class="modal-header">
+                <h2 class="modal-title tm-heading fs-4" id="confirm-modal-title">Are you sure?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body"><p class="mb-0" data-confirm-message></p></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" data-confirm-ok>Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </html>
