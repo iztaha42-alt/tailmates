@@ -41,6 +41,7 @@ pre .k { color: #9fd3bd; }
 .small { font-size: 8.4pt; }
 
 .file { display: flex; align-items: baseline; gap: 3mm; margin: 6mm 0 2mm; padding: 1.6mm 3mm; background: var(--salmon); border-radius: 2px; break-after: avoid; }
+h2.file { font-family: inherit; font-size: inherit; font-weight: 400; letter-spacing: normal; line-height: 1.4; margin: 6mm 0 2mm; }
 .file b { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 9pt; }
 .file span { font-size: 8.4pt; color: var(--ink); opacity: .8; margin-left: auto; }
 
@@ -210,16 +211,16 @@ vite.config.js, package.json      <i>front-end build (CSS, JS, fonts)</i></div>
 <section class="chapter">
   <h1>2 · Start-up and configuration</h1>
 
-  <div class="file"><b>public/index.php</b><span>Laravel's standard front door</span></div>
+  <h2 class="file"><b>public/index.php</b><span>Laravel's standard front door</span></h2>
   <p>The web server sends every request here. The file does three things: if the site is in maintenance mode it shows the maintenance page; it loads <code>vendor/autoload.php</code> so PHP can find every class by name without <code>require</code> lines; and it loads <code>bootstrap/app.php</code> and asks the application to handle the current request:</p>
 <pre>$app = require_once __DIR__.'/../bootstrap/app.php';
 $app->handleRequest(Request::capture());   <span class="c">// turn the HTTP request into an object and process it</span></pre>
 
-  <div class="file"><b>api/index.php</b><span>entry point on Vercel</span></div>
+  <h2 class="file"><b>api/index.php</b><span>entry point on Vercel</span></h2>
 <pre>require __DIR__.'/../public/index.php';</pre>
   <p>Vercel runs PHP as “serverless functions” that must live in an <code>api/</code> folder. This one-line file simply hands the request to the normal Laravel entry point, so the app runs the same way locally and live.</p>
 
-  <div class="file"><b>bootstrap/app.php</b><span>builds the application</span></div>
+  <h2 class="file"><b>bootstrap/app.php</b><span>builds the application</span></h2>
   <p>This file configures Laravel before any request is handled.</p>
 <pre>return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -256,7 +257,7 @@ $app->handleRequest(Request::capture());   <span class="c">// turn the HTTP requ
     })->create();</pre>
   <p><b>withExceptions:</b> normally errors are shown as HTML pages. On Vercel every URL technically passes through <code>/api/index.php</code>, so this rule makes sure only real API calls (or requests that ask for JSON) get JSON error messages, and normal visitors keep the HTML error pages.</p>
 
-  <div class="file"><b>app/Providers/AppServiceProvider.php</b><span>start-up settings</span></div>
+  <h2 class="file"><b>app/Providers/AppServiceProvider.php</b><span>start-up settings</span></h2>
 <pre>public function register(): void
 {
     $this->app->bind('db.connector.pgsql', NeonPostgresConnector::class);
@@ -267,7 +268,7 @@ public function boot(): void
 }</pre>
   <p>A service provider is a class Laravel runs at start-up. <code>register()</code> swaps Laravel's normal Postgres connector for our own (explained next). <code>boot()</code> tells the paginator (the “Previous 1 2 3 Next” links) to use our own template, <code>resources/views/vendor/pagination/tailmates.blade.php</code>, so the page links match the site's style.</p>
 
-  <div class="file"><b>app/Database/NeonPostgresConnector.php</b><span>connects the live site to Neon</span></div>
+  <h2 class="file"><b>app/Database/NeonPostgresConnector.php</b><span>connects the live site to Neon</span></h2>
   <p>The live database is Postgres hosted by Neon. Neon serves many databases from the same address and works out which one you want from the TLS “SNI” name sent during the secure handshake. The PHP runtime on Vercel uses an old Postgres library that does not send SNI, so Neon could not tell which database to open. Neon's documented workaround is to pass the database's “endpoint ID” in the connection options instead:</p>
 <pre>class NeonPostgresConnector extends PostgresConnector
 {
@@ -284,7 +285,7 @@ public function boot(): void
 }</pre>
   <p>It <b>extends</b> (inherits from) Laravel's own <code>PostgresConnector</code> and changes only one method. For any non-Neon host (for example the local MySQL, or a test database) it changes nothing.</p>
 
-  <div class="file"><b>config/tailmates.php</b><span>the project's own settings</span></div>
+  <h2 class="file"><b>config/tailmates.php</b><span>the project's own settings</span></h2>
 <pre>return [
     'currency' => env('TAILMATES_CURRENCY', '$'),
     'photos' => env('PHOTO_STORAGE', 'public'),     <span class="c">// "public" = local disk, "blob" = Vercel Blob</span>
@@ -293,13 +294,13 @@ public function boot(): void
   <p>Config files read values from environment variables (the <code>.env</code> file locally, or Vercel's settings live) with a default as the second argument. The code then uses <code>config('tailmates.currency')</code> anywhere. Keeping these in one file means the same code works locally (photos on disk) and on Vercel (photos in Blob storage) without changes.</p>
   <p><b>config/database.php</b> is Laravel's standard file with one change: the <code>pgsql</code> connection reads <code>DATABASE_URL</code>, the variable name Neon's Vercel integration provides.</p>
 
-  <div class="file"><b>.env</b><span>local secrets and settings (not in Git)</span></div>
+  <h2 class="file"><b>.env</b><span>local secrets and settings (not in Git)</span></h2>
   <p>Holds the app key used to encrypt cookies, and the local database settings (<code>DB_HOST=mysql</code>, user <code>sail</code>). It is listed in <code>.gitignore</code>, so passwords never reach GitHub; the live values are stored in Vercel instead.</p>
 
-  <div class="file"><b>compose.yaml</b><span>the local Docker setup (Laravel Sail)</span></div>
+  <h2 class="file"><b>compose.yaml</b><span>the local Docker setup (Laravel Sail)</span></h2>
   <p>Describes two containers: <code>laravel.test</code> (PHP 8.6 serving the site on port 80) and <code>mysql</code> (MySQL 8.4). <code>sail up -d</code> starts both, so nobody has to install PHP or MySQL on their own computer.</p>
 
-  <div class="file"><b>vercel.json</b><span>how the live site runs</span></div>
+  <h2 class="file"><b>vercel.json</b><span>how the live site runs</span></h2>
 <pre>"buildCommand": "npm run build",          <span class="c">// build CSS/JS with Vite</span>
 "outputDirectory": "public",              <span class="c">// static files (CSS, JS, images) served directly</span>
 "functions": { "api/index.php": { "runtime": "vercel-php@0.9.0" } },
@@ -316,7 +317,7 @@ public function boot(): void
 <!-- ============ 3 ROUTES ============ -->
 <section class="chapter">
   <h1>3 · Routes</h1>
-  <div class="file"><b>routes/web.php</b><span>every URL of the site</span></div>
+  <h2 class="file"><b>routes/web.php</b><span>every URL of the site</span></h2>
   <p>Each line connects an HTTP method and a URL to a controller method, and gives it a <b>name</b>. Templates link with the name (<code>route('animals.show', $animal)</code>) rather than typing URLs, so a URL can change in one place.</p>
 <pre>Route::get('/animals/{animal}', [AnimalController::class, 'show'])->name('animals.show');</pre>
   <p><code>{animal}</code> is a placeholder. Because the controller method's parameter is typed <code>Animal $animal</code>, Laravel loads that animal from the database automatically (route model binding).</p>
@@ -354,7 +355,7 @@ public function boot(): void
   <div class="callout">
     <p><b>PUT, PATCH and DELETE from a form.</b> HTML forms can only send GET or POST. The templates add <code>@method('delete')</code>, which outputs a hidden <code>_method</code> field; Laravel reads it and treats the POST as a DELETE.</p>
   </div>
-  <div class="file"><b>routes/console.php</b><span>command-line commands</span></div>
+  <h2 class="file"><b>routes/console.php</b><span>command-line commands</span></h2>
   <p>Laravel's example <code>inspire</code> command (prints a quote). Not used by the site.</p>
 </section>
 
@@ -372,19 +373,19 @@ public function boot(): void
   </div>
   <div class="flow"><span class="box sal">categories</span><span class="arrow">1 → many</span><span class="box sal">animals</span></div>
 
-  <div class="file"><b>0001_01_01_000000_create_users_table.php</b><span>Laravel default</span></div>
+  <h2 class="file"><b>0001_01_01_000000_create_users_table.php</b><span>Laravel default</span></h2>
   <p>Creates <code>users</code> (id, name, unique email, hashed password, “remember me” token, timestamps), plus <code>password_reset_tokens</code> and <code>sessions</code>. The other two default migrations create the <code>cache</code> and <code>jobs</code> tables that Laravel can use; this project barely needs them.</p>
 
-  <div class="file"><b>2026_12_10_100000_add_marketplace_fields_to_users_table.php</b></div>
+  <h2 class="file"><b>2026_12_10_100000_add_marketplace_fields_to_users_table.php</b></h2>
 <pre>$table->string('role', 16)->default('member')->after('email');   <span class="c">// "member" or "vet"</span>
 $table->string('city')->nullable()->after('role');
 $table->string('phone', 32)->nullable()->after('city');</pre>
   <p>Adds the three columns the marketplace needs to the existing users table. The role decides whether someone gets a clinic profile.</p>
 
-  <div class="file"><b>…_100100_create_categories_table.php</b></div>
+  <h2 class="file"><b>…_100100_create_categories_table.php</b></h2>
   <p><code>categories</code>: <code>name</code> (“Dogs”), <code>slug</code> (“dogs”, used in URLs, unique), <code>code</code> (110, the classified-ad section number, unique) and an optional <code>blurb</code>.</p>
 
-  <div class="file"><b>…_100200_create_animals_table.php</b></div>
+  <h2 class="file"><b>…_100200_create_animals_table.php</b></h2>
 <pre>$table->foreignId('user_id')->constrained()->cascadeOnDelete();
 $table->foreignId('category_id')->constrained()->restrictOnDelete();
 $table->string('name');  $table->string('breed')->nullable();
@@ -401,7 +402,7 @@ $table->string('status', 12)->default('available')->index();</pre>
     <li><code>status</code> (available / reserved / adopted) has an <b>index</b> because almost every query filters on it.</li>
   </ul>
 
-  <div class="file"><b>…_100300_create_adoption_requests_table.php</b></div>
+  <h2 class="file"><b>…_100300_create_adoption_requests_table.php</b></h2>
 <pre>$table->foreignId('animal_id')->constrained()->cascadeOnDelete();
 $table->foreignId('user_id')->constrained()->cascadeOnDelete();   <span class="c">// the adopter: must be a real user</span>
 $table->text('message');  $table->string('phone', 32)->nullable();
@@ -409,7 +410,7 @@ $table->string('status', 12)->default('pending')->index();
 $table->unique(['animal_id', 'user_id']);                         <span class="c">// one request per person per animal</span></pre>
   <p>Like animals, an adoption request <b>must</b> belong to a registered user. The unique pair stops the same person sending two requests for the same animal, even if two clicks arrive at once.</p>
 
-  <div class="file"><b>…_100400_create_vet_tables.php</b></div>
+  <h2 class="file"><b>…_100400_create_vet_tables.php</b></h2>
   <table>
     <tr><th style="width:20%">Table</th><th>Columns and rules</th></tr>
     <tr><td><code>vet_profiles</code></td><td><code>user_id</code> is <b>unique</b>, so each vet account has at most one clinic. clinic_name, city, address, phone, opening_hours, bio, species_treated.</td></tr>
@@ -418,7 +419,7 @@ $table->unique(['animal_id', 'user_id']);                         <span class="c
   </table>
   <p><code>down()</code> drops the tables in reverse order, because a table cannot be dropped while another table's foreign key still points at it.</p>
 
-  <div class="file"><b>database/seeders/DatabaseSeeder.php</b><span>demo data</span></div>
+  <h2 class="file"><b>database/seeders/DatabaseSeeder.php</b><span>demo data</span></h2>
   <p>Run by <code>php artisan db:seed</code> (or <code>migrate:fresh --seed</code>). It fills an empty database with invented demo content:</p>
   <ol class="steps">
     <li>Creates the six categories from the <code>CATEGORIES</code> constant (110 Dogs … 160 Reptiles).</li>
@@ -441,7 +442,7 @@ $table->unique(['animal_id', 'user_id']);                         <span class="c
     <li><b>Relationship methods</b> (<code>belongsTo</code>, <code>hasMany</code>, <code>hasOne</code>) describe how tables connect, so code can say <code>$animal->owner->name</code> instead of writing a JOIN.</li>
   </ul>
 
-  <div class="file"><b>app/Models/User.php</b></div>
+  <h2 class="file"><b>app/Models/User.php</b></h2>
 <pre>#[Fillable(['name', 'email', 'password', 'role', 'city', 'phone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -463,12 +464,12 @@ class User extends Authenticatable
     <li><code>$user->animals()->create([...])</code> creates an animal with <code>user_id</code> already filled in, which is how listings are always tied to the signed-in user.</li>
   </ul>
 
-  <div class="file"><b>app/Models/Category.php</b></div>
+  <h2 class="file"><b>app/Models/Category.php</b></h2>
 <pre>public function animals(): HasMany { return $this->hasMany(Animal::class); }
 public function getRouteKeyName(): string { return 'slug'; }</pre>
   <p><code>getRouteKeyName</code> makes route model binding look categories up by <code>slug</code> instead of id, so URLs read <code>dogs</code> rather than <code>1</code>.</p>
 
-  <div class="file"><b>app/Models/Animal.php</b><span>the central model</span></div>
+  <h2 class="file"><b>app/Models/Animal.php</b><span>the central model</span></h2>
 <pre>public const SEXES = ['female' => 'Female', 'male' => 'Male'];
 public const SIZES = ['small' => 'Small', 'medium' => 'Medium', 'large' => 'Large'];
 public const AGES = [
@@ -511,14 +512,14 @@ public function feeLabel(): string
 }</pre>
   <p>Builds the one-line “classified ad” headline used on cards and the animal page, for example <b>Biscuit — Beagle, M, 2 yrs. Neutered, vaccinated.</b> If no breed is given it uses the category in the singular (“Dog”). <code>array_filter</code> removes the <code>null</code> entries, so only true facts are listed.</p>
 
-  <div class="file"><b>app/Models/AdoptionRequest.php</b></div>
+  <h2 class="file"><b>app/Models/AdoptionRequest.php</b></h2>
 <pre>#[Fillable(['animal_id', 'user_id', 'message', 'phone', 'status'])]
 public const STATUSES = ['pending' => 'Waiting for reply', 'approved' => 'Approved', 'declined' => 'Declined'];
 public function animal(): BelongsTo  { return $this->belongsTo(Animal::class); }
 public function adopter(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }</pre>
   <p>One person's request to adopt one animal. <code>adopter()</code> is the user who sent it; the lister is reached through <code>$request->animal->owner</code>.</p>
 
-  <div class="file"><b>app/Models/VetProfile.php · VetService.php · Appointment.php</b></div>
+  <h2 class="file"><b>app/Models/VetProfile.php · VetService.php · Appointment.php</b></h2>
   <table>
     <tr><th style="width:20%">Model</th><th>Relationships and helpers</th></tr>
     <tr><td>VetProfile</td><td><code>user()</code> the vet's account; <code>services()</code> its services, always ordered by price (the <code>orderBy</code> is part of the relationship).</td></tr>
@@ -537,10 +538,10 @@ public function adopter(): BelongsTo { return $this->belongsTo(User::class, 'use
     <li><b><code>redirect()->...->with('status', '...')</code></b> redirects and puts a one-time message in the session. The layout shows it as a green bar on the next page. This is the Post/Redirect/Get pattern: after a form is submitted the browser is redirected, so refreshing the page does not submit the form twice.</li>
   </ul>
 
-  <div class="file"><b>Controller.php</b></div>
+  <h2 class="file"><b>Controller.php</b></h2>
   <p>An empty base class that all controllers extend; a place for shared code if it is ever needed.</p>
 
-  <div class="file"><b>HomeController.php</b><span>GET /</span></div>
+  <h2 class="file"><b>HomeController.php</b><span>GET /</span></h2>
 <pre>public function __invoke()
 {
     return view('home', [
@@ -552,7 +553,7 @@ public function adopter(): BelongsTo { return $this->belongsTo(User::class, 'use
 }</pre>
   <p>A controller with a single job can use <code>__invoke</code> (the route then names just the class). <b>withCount</b> adds an <code>animals_count</code> to each category, counting only available animals. <b>with('category')</b> is <b>eager loading</b>: it fetches all eight animals' categories in one extra query instead of one query per animal (the “N+1 problem”).</p>
 
-  <div class="file"><b>AnimalController.php</b><span>browse, view, list, edit, remove</span></div>
+  <h2 class="file"><b>AnimalController.php</b><span>browse, view, list, edit, remove</span></h2>
   <h3>index(): the browse page with filters</h3>
 <pre>$filters = $request->validate([
     'q' => ['nullable', 'string', 'max:80'],
@@ -643,7 +644,7 @@ $data['status'] ??= 'available';</pre>
 }</pre>
   <p>All three call <code>authorizeOwner</code> first, so another signed-in user who types <code>/animals/5/edit</code> gets a 403. <code>update</code> deletes the old photo when a new one is uploaded; <code>destroy</code> deletes the photo and then the row (the database's cascade removes the animal's adoption requests).</p>
 
-  <div class="file"><b>AdoptionRequestController.php</b><span>ask, approve/decline, withdraw</span></div>
+  <h2 class="file"><b>AdoptionRequestController.php</b><span>ask, approve/decline, withdraw</span></h2>
   <h3>store(): asking to adopt</h3>
 <pre>$user = $request->user();
 abort_if($animal->user_id === $user->id, 403, "You can't request to adopt your own listing.");
@@ -676,7 +677,7 @@ DB::transaction(function () use ($adoptionRequest, $animal, $status) {
   <h3>destroy(): withdrawing</h3>
   <p>Only the adopter who sent the request may withdraw it, and only while it is still pending; otherwise 403.</p>
 
-  <div class="file"><b>Auth/RegisterController.php</b><span>creating an account</span></div>
+  <h2 class="file"><b>Auth/RegisterController.php</b><span>creating an account</span></h2>
 <pre>$data = $request->validate([
     'name' => ['required', 'string', 'max:80'],
     'email' => ['required', 'email', 'max:160', 'unique:users,email'],
@@ -697,7 +698,7 @@ return $user->isVet()
     <li><b><code>redirect()->intended(...)</code></b>: if the person was stopped on the way to listing or adopting a pet, they are sent back there now; otherwise members go to the animals page and vets to their clinic set-up.</li>
   </ul>
 
-  <div class="file"><b>Auth/LoginController.php</b><span>sign in and out</span></div>
+  <h2 class="file"><b>Auth/LoginController.php</b><span>sign in and out</span></h2>
 <pre>if (! Auth::attempt($credentials, $request->boolean('remember'))) {
     return back()->withErrors(['email' => "That email and password don't match an account."])->onlyInput('email');
 }
@@ -705,7 +706,7 @@ $request->session()->regenerate();
 return redirect()->intended(route('dashboard'));</pre>
   <p><code>Auth::attempt</code> finds the user by email and checks the password against the stored hash. The error does not say which of the two was wrong, so attackers cannot discover which emails are registered. <code>onlyInput('email')</code> refills the email but never the password. <b>destroy()</b> signs out, invalidates the session and creates a new CSRF token.</p>
 
-  <div class="file"><b>DashboardController.php</b><span>GET /dashboard</span></div>
+  <h2 class="file"><b>DashboardController.php</b><span>GET /dashboard</span></h2>
   <p>Gathers everything about the signed-in user for one page:</p>
   <table>
     <tr><th style="width:24%">Variable</th><th>What it holds</th></tr>
@@ -716,19 +717,19 @@ return redirect()->intended(route('dashboard'));</pre>
     <tr><td><code>clinicAppointments</code></td><td>Only for vets: appointments for any of their clinic's services, pending first, then by date.</td></tr>
   </table>
 
-  <div class="file"><b>VetController.php</b><span>GET /vets and /vets/{vetProfile}</span></div>
+  <h2 class="file"><b>VetController.php</b><span>GET /vets and /vets/{vetProfile}</span></h2>
   <p><b>index()</b> lists clinics that have at least one service (<code>has('services')</code>), filtered by town and by a search that matches the clinic name <em>or</em> any service name (<code>orWhereHas</code>), 10 per page. It also gives the list of towns for the dropdown (<code>distinct()->pluck('city')</code>). <b>show()</b> loads one clinic with its services and vet.</p>
 
-  <div class="file"><b>VetProfileController.php</b><span>a vet's own clinic page</span></div>
+  <h2 class="file"><b>VetProfileController.php</b><span>a vet's own clinic page</span></h2>
 <pre>abort_unless($request->user()->isVet(), 403, 'Only vet accounts have a clinic profile.');
 ...
 $request->user()->vetProfile()->updateOrCreate([], $data);</pre>
   <p>Only vet accounts can open it. <code>edit()</code> shows the existing profile, or a new empty one pre-filled with the vet's town. <code>updateOrCreate([], $data)</code> updates the vet's profile if it exists or creates it if not; because it goes through the user's relationship, a vet can only ever edit their own clinic.</p>
 
-  <div class="file"><b>VetServiceController.php</b><span>add and remove services</span></div>
+  <h2 class="file"><b>VetServiceController.php</b><span>add and remove services</span></h2>
   <p><b>store()</b> requires a saved profile first (otherwise it redirects with an error), validates name, description, price (0–100,000) and duration (5–480 minutes) and creates the service through the vet's own profile. <b>destroy()</b> checks that the service belongs to the signed-in vet's clinic before deleting it.</p>
 
-  <div class="file"><b>AppointmentController.php</b><span>book a vet, accept/decline</span></div>
+  <h2 class="file"><b>AppointmentController.php</b><span>book a vet, accept/decline</span></h2>
 <pre>abort_if($vetProfile->user_id === $request->user()->id, 403, "You can't book your own clinic.");
 $data = $request->validate([
     'vet_service_id' => ['required', Rule::exists('vet_services', 'id')->where('vet_profile_id', $vetProfile->id)],
@@ -743,7 +744,7 @@ $request->user()->appointments()->create($data);</pre>
 <!-- ============ 7 PHOTOS ============ -->
 <section class="chapter">
   <h1>7 · Photo storage</h1>
-  <div class="file"><b>app/Support/Photos.php</b><span>one place that knows where photos live</span></div>
+  <h2 class="file"><b>app/Support/Photos.php</b><span>one place that knows where photos live</span></h2>
   <p>Locally, uploaded photos are saved on the server's disk. On Vercel the disk is read-only and wiped between requests, so photos must go to an external store, <b>Vercel Blob</b>. Rather than putting <code>if</code>s about this in every controller, all photo handling goes through this one class of static methods, chosen by the <code>tailmates.photos</code> setting.</p>
   <table>
     <tr><th style="width:24%">Method</th><th>What it does</th></tr>
@@ -774,7 +775,7 @@ $request->user()->appointments()->create($data);</pre>
   </table>
 
   <h2>Components (resources/views/components)</h2>
-  <div class="file"><b>layout.blade.php</b><span>the frame around every page</span></div>
+  <h2 class="file"><b>layout.blade.php</b><span>the frame around every page</span></h2>
   <p>Every page starts with <code>&lt;x-layout title="…"&gt;</code>, and its content goes into <code>{{ $slot }}</code>. The layout contains:</p>
   <ul>
     <li>The <code>&lt;head&gt;</code>: page title (“Biscuit · Tailmates”), description, and <code>@vite([...])</code>, which adds the built CSS and JS files.</li>
@@ -836,11 +837,11 @@ $request->user()->appointments()->create($data);</pre>
 <!-- ============ 9 CSS & JS ============ -->
 <section class="chapter">
   <h1>9 · CSS and JavaScript</h1>
-  <div class="file"><b>vite.config.js · package.json</b><span>the front-end build</span></div>
+  <h2 class="file"><b>vite.config.js · package.json</b><span>the front-end build</span></h2>
   <p><b>Vite</b> is the build tool. <code>npm run build</code> takes <code>resources/css/app.css</code> and <code>resources/js/app.js</code>, bundles in Bootstrap, downloads the two fonts (Archivo Narrow and Public Sans) from Bunny Fonts so they are served from the site itself, and writes minified files with a hash in the name (like <code>app-D_YrflSx.css</code>) into <code>public/build</code>. The hash changes whenever the content changes, so browsers never use an old cached copy. The <code>@vite</code> directive in the layout reads Vite's manifest to print the right file names. <code>npm run dev</code> instead runs a dev server that reloads the page on every save.</p>
   <p>Dependencies: <code>bootstrap</code> and <code>@popperjs/core</code> (used by Bootstrap's dropdowns); build tools <code>vite</code> and <code>laravel-vite-plugin</code>.</p>
 
-  <div class="file"><b>resources/css/app.css</b><span>Bootstrap 5 in the Tailmates style</span></div>
+  <h2 class="file"><b>resources/css/app.css</b><span>Bootstrap 5 in the Tailmates style</span></h2>
   <p>The file imports Bootstrap's compiled CSS, then re-skins it by changing Bootstrap's <b>CSS variables</b>, so no Sass compiler is needed:</p>
 <pre>@import 'bootstrap/dist/css/bootstrap.min.css';
 :root {
@@ -864,7 +865,7 @@ $request->user()->appointments()->create($data);</pre>
     <tr><td>Tables, the rest</td><td><code>.table-tm</code> for dashboards and prices, breadcrumb, pagination, alert bar, modal.</td></tr>
   </table>
 
-  <div class="file"><b>resources/js/app.js</b><span>the only JavaScript</span></div>
+  <h2 class="file"><b>resources/js/app.js</b><span>the only JavaScript</span></h2>
 <pre>import * as bootstrap from 'bootstrap';
 window.bootstrap = bootstrap;                      <span class="c">// makes navbar collapse, alerts, modals work</span>
 
@@ -890,7 +891,7 @@ modalEl?.querySelector('[data-confirm-ok]').addEventListener('click', () => {
   <h1>10 · Automated tests</h1>
   <p>Tests are run with <code>sail artisan test</code> (PHPUnit). <code>phpunit.xml</code> makes them use a separate database called <code>testing</code>, so the real data is never touched. The trait <b>RefreshDatabase</b> rebuilds that database before each test and undoes every change afterwards, so each test starts clean.</p>
 
-  <div class="file"><b>tests/Feature/GuestAccessTest.php</b><span>proves guests cannot list or adopt</span></div>
+  <h2 class="file"><b>tests/Feature/GuestAccessTest.php</b><span>proves guests cannot list or adopt</span></h2>
   <p>A feature test sends real HTTP requests to the app, inside the test, and checks the response and the database:</p>
 <pre>public function test_guest_cannot_ask_to_adopt(): void
 {
@@ -910,7 +911,7 @@ modalEl?.querySelector('[data-confirm-ok]').addEventListener('click', () => {
     <tr><td><code>registered_member_can_list_and_adopt</code></td><td>The control case: once registered and signed in (<code>actingAs</code>), the same actions work and are saved.</td></tr>
   </table>
   <p>The helper <code>makeAnimal()</code> creates a category, an owner (with <code>User::factory()</code>) and an animal. <code>Category::forceCreate</code> skips the fillable list, which is fine in a test.</p>
-  <div class="file"><b>tests/Feature/ExampleTest.php · tests/Unit/ExampleTest.php</b></div>
+  <h2 class="file"><b>tests/Feature/ExampleTest.php · tests/Unit/ExampleTest.php</b></h2>
   <p>Laravel's examples: the home page returns status 200, and a trivial unit test. The feature example uses <code>RefreshDatabase</code> too, because the home page reads categories and animals.</p>
   <div class="callout ok"><p><b>Result:</b> all 8 tests pass (21 assertions).</p></div>
 </section>
