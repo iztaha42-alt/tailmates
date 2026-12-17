@@ -97,6 +97,10 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Neon's pooler (PgBouncer) shares server connections between requests, so server-side
+            // prepared statements can outlive a schema change ("cached plan must not change result type").
+            // Let PDO build the queries itself instead.
+            'options' => extension_loaded('pdo_pgsql') ? [PDO::ATTR_EMULATE_PREPARES => true] : [],
         ],
 
         'sqlsrv' => [
