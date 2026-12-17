@@ -22,7 +22,7 @@ class GoogleSignInTest extends TestCase
     private function fakeGoogle(string $id = 'g-123', string $email = 'sam@gmail.test'): void
     {
         $google = (new GoogleUser)->map(['id' => $id, 'name' => 'Sam Rivera', 'email' => $email, 'avatar' => 'https://example.test/a.png']);
-        Socialite::shouldReceive('driver->user')->andReturn($google);
+        Socialite::shouldReceive('driver->redirectUrl->user')->andReturn($google);
     }
 
     public function test_the_button_sends_visitors_to_google(): void
