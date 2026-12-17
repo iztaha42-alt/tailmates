@@ -40,10 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Vercel cuts long log lines from the front, which hides the message of a stack trace.
-        // Also log every error as one short line: class, message, file and line.
+        // Log every error as one short line instead: class, message, file and line.
         $exceptions->report(function (Throwable $e) {
             error_log('[tailmates] '.get_class($e).': '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine());
-        });
+        })->stop();
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
