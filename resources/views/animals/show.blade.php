@@ -140,10 +140,10 @@
                                 <div><button class="btn btn-primary btn-lg">Send adoption request</button></div>
                             </form>
                         @else
-                            <p class="text-ink-soft mb-0">Sign in to send {{ $animal->owner->name }} a request. It takes a minute to join.</p>
+                            <p class="text-ink-soft mb-0">Only registered members can ask to adopt. Create a free account (it takes a minute) and you'll come straight back here to send {{ $animal->owner->name }} your request.</p>
                             <div class="d-flex flex-wrap gap-2 mt-3">
-                                <a href="{{ route('login') }}" class="btn btn-primary">Sign in to request</a>
-                                <a href="{{ route('register') }}" class="btn btn-outline-dark">Create an account</a>
+                                <a href="{{ route('register') }}" class="btn btn-primary">Create an account to adopt</a>
+                                <a href="{{ route('login') }}" class="btn btn-outline-dark">I already have an account</a>
                             </div>
                         @endauth
                     @endif

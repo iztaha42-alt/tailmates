@@ -62,6 +62,12 @@ class AnimalController extends Controller
         $animal->load('category', 'owner');
         $user = auth()->user();
 
+        // A guest has to join before asking to adopt; remember this animal so that
+        // signing up or signing in brings them straight back to its request form.
+        if (! $user && $animal->status === 'available') {
+            redirect()->setIntendedUrl(route('animals.show', $animal).'#request');
+        }
+
         return view('animals.show', [
             'animal' => $animal,
             'isOwner' => $user?->id === $animal->user_id,

@@ -30,8 +30,10 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        // intended(): if a guest was stopped on the way to listing or adopting a pet,
+        // send them back there; otherwise to the usual first page for their role.
         return $user->isVet()
-            ? redirect()->route('vet-profile.edit')->with('status', 'Welcome to Tailmates. Set up your clinic so pet owners can find you.')
-            : redirect()->route('animals.index')->with('status', 'Welcome to Tailmates.');
+            ? redirect()->intended(route('vet-profile.edit'))->with('status', 'Welcome to Tailmates. Set up your clinic so pet owners can find you.')
+            : redirect()->intended(route('animals.index'))->with('status', 'Welcome to Tailmates.');
     }
 }

@@ -2,6 +2,12 @@
     <div class="container py-5" style="max-width: 36rem">
         <h1 class="tm-heading mb-2" style="font-size: clamp(2.25rem, 4vw, 3rem)">Join Tailmates</h1>
         <p class="text-ink-soft mb-0">Free for adopters, people rehoming animals, and vets.</p>
+        @if (session('notice'))
+            <div class="alert alert-warning d-flex align-items-start gap-2 mt-4 mb-0" role="alert">
+                <x-icon name="alert" class="icon-md flex-shrink-0" />
+                <span>{{ session('notice') }} <a href="{{ route('login') }}" class="fw-semibold alert-link">Sign in</a></span>
+            </div>
+        @endif
         <form method="post" action="{{ route('register') }}" class="mt-4 d-grid gap-3">
             @csrf
             <fieldset>
