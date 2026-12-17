@@ -1,0 +1,17 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "wsl.exe",
+            "args": [
+                "-d",
+                "Ubuntu",
+                "--cd",
+                "/home/taha/school-php-project",
+                "--",
+                "./vendor/bin/sail",
+                "artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
