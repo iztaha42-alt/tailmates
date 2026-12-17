@@ -13,7 +13,9 @@ class RegisterController extends Controller
 {
     public function create(Request $request)
     {
-        return view('auth.register', ['role' => $request->query('as') === 'vet' ? 'vet' : 'member']);
+        $role = $request->query('as');
+
+        return view('auth.register', ['role' => array_key_exists($role, User::ROLES) ? $role : User::ROLE_MEMBER]);
     }
 
     public function store(Request $request)
@@ -22,7 +24,7 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:160', 'unique:users,email'],
             'city' => ['required', 'string', 'max:60'],
-            'role' => ['required', Rule::in([User::ROLE_MEMBER, User::ROLE_VET])],
+            'role' => ['required', Rule::in(array_keys(User::ROLES))],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
@@ -32,8 +34,20 @@ class RegisterController extends Controller
 
         // intended(): if a guest was stopped on the way to listing or adopting a pet,
         // send them back there; otherwise to the usual first page for their role.
-        return $user->isVet()
-            ? redirect()->intended(route('vet-profile.edit'))->with('status', 'Welcome to Tailmates. Set up your clinic so pet owners can find you.')
-            : redirect()->intended(route('animals.index'))->with('status', 'Welcome to Tailmates.');
+        return redirect()->intended(self::firstPage($user))->with('status', match ($user->role) {
+            User::ROLE_VET => 'Welcome to Tailmates. Set up your clinic so pet owners can find you.',
+            User::ROLE_SHELTER => 'Welcome to Tailmates. Set up your shelter profile so adopters can find you.',
+            default => 'Welcome to Tailmates.',
+        });
+    }
+
+    /** Where a brand-new account goes first: vets and shelters set up their profile. */
+    public static function firstPage(User $user): string
+    {
+        return match ($user->role) {
+            User::ROLE_VET => route('vet-profile.edit'),
+            User::ROLE_SHELTER => route('shelter-profile.edit'),
+            default => route('animals.index'),
+        };
     }
 }

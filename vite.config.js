@@ -8,8 +8,8 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
             fonts: [
-                bunny('Archivo Narrow', {
-                    weights: [500, 600, 700],
+                bunny('Bricolage Grotesque', {
+                    weights: [600, 700, 800],
                 }),
                 bunny('Public Sans', {
                     weights: [400, 500, 600, 700],

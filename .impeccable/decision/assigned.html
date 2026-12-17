@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1440px;height:900px;overflow:hidden;font-family:system-ui,sans-serif;background:#fff;color:#2a1247}
+.nav{height:72px;background:#2a1247;display:flex;align-items:center;gap:28px;padding:0 48px;color:#fff}
+.nav b{font-size:30px;font-weight:800;letter-spacing:-.02em}.nav span{font-size:22px;opacity:.85}
+.nav .btn{margin-left:auto;background:#f2b632;color:#2a1247;padding:10px 20px;border-radius:999px;font-weight:800;font-size:22px}
+.ring{position:relative;height:560px;background:radial-gradient(circle at 78% 40%,#7434c4 0,#5a1e9e 38%,#45147d 100%);padding:64px 48px 0;color:#fff}
+h1{font-size:84px;line-height:.95;font-weight:800;letter-spacing:-.03em;max-width:760px}
+.search{margin-top:34px;display:flex;width:720px;background:#fff;border-radius:999px;padding:8px;gap:8px}
+.search div{flex:1;height:52px;border-radius:999px;background:#f1ebfa;font-size:22px;color:#5a1e9e;display:flex;align-items:center;padding:0 22px}
+.search .go{flex:0 0 150px;background:#2a1247;color:#fff;justify-content:center;font-weight:800}
+.entry{position:absolute;width:230px;background:#fff;border-radius:18px;box-shadow:0 30px 60px -20px rgba(20,0,50,.6);padding:12px;color:#2a1247}
+.entry .ph{height:220px;border-radius:12px;background:linear-gradient(160deg,#c9a77c,#8a6440)}
+.entry p{font-size:22px;font-weight:800;margin-top:10px}.entry small{display:block;font-size:22px;color:#5a1e9e;font-weight:700}
+.rosette{position:absolute;top:-26px;right:-22px;width:86px;height:86px;border-radius:50%;background:repeating-conic-gradient(#f2b632 0 10deg,#e09a12 10deg 20deg);display:grid;place-items:center}
+.rosette i{width:52px;height:52px;border-radius:50%;background:#5a1e9e;border:4px solid #fff}
+.tails{position:absolute;top:48px;right:4px;width:40px;height:80px;background:linear-gradient(90deg,#f2b632 48%,transparent 48% 52%,#e09a12 52%);clip-path:polygon(0 0,100% 0,100% 100%,75% 85%,50% 100%,25% 85%,0 100%)}
+.classes{position:absolute;left:48px;right:48px;top:470px;display:grid;grid-template-columns:repeat(7,1fr);gap:16px}
+.cls{background:#fff;border-radius:16px;height:170px;box-shadow:0 18px 40px -18px rgba(42,18,71,.45);padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.cls .ic{width:56px;height:56px;border-radius:50%;background:#f1ebfa;border:3px solid #5a1e9e}
+.cls b{font-size:26px;font-weight:800}.cls em{font-style:normal;font-size:22px;color:#5a1e9e;font-weight:700}
+.cls.sh{background:#2a1247;color:#fff}.cls.sh em{color:#f2b632}.cls.sh .ic{background:#5a1e9e;border-color:#f2b632}
+.below{position:absolute;top:700px;left:48px;right:48px}
+.below h2{font-size:44px;font-weight:800;letter-spacing:-.02em}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:20px}.row div{height:140px;border-radius:16px;background:#f1ebfa}
+.row div:first-child{background:#5a1e9e}
+</style></head><body>
+<div class="nav"><b>Tailmates</b><span>Adopt</span><span>Shelters &amp; rescues</span><span>Vets</span><span>Sign in</span><span class="btn">List a pet</span></div>
+<div class="ring">
+ <h1>Find the one who comes home with you</h1>
+ <div class="search"><div>Dogs, cats, rabbits…</div><div>Any town</div><div class="go">Search</div></div>
+ <div class="entry" style="left:900px;top:40px;transform:rotate(-4deg)"><div class="ph"></div><p>Biscuit</p><small>Entry 024 · Dogs</small></div>
+ <div class="entry" style="left:1150px;top:90px;transform:rotate(5deg)"><div class="ph" style="background:linear-gradient(160deg,#9aa0a8,#5b6068)"></div><p>Earl Grey</p><small>Entry 031 · Cats</small><div class="rosette"><i></i></div><div class="tails"></div></div>
+ <div class="classes">
+  <div class="cls"><span class="ic"></span><div><b>Dogs</b><br><em>110 · 6 entries</em></div></div>
+  <div class="cls"><span class="ic"></span><div><b>Cats</b><br><em>120 · 5 entries</em></div></div>
+  <div class="cls"><span class="ic"></span><div><b>Rabbits</b><br><em>130 · 2 entries</em></div></div>
+  <div class="cls"><span class="ic"></span><div><b>Birds</b><br><em>140 · 2 entries</em></div></div>
+  <div class="cls"><span class="ic"></span><div><b>Small pets</b><br><em>150 · 2 entries</em></div></div>
+  <div class="cls"><span class="ic"></span><div><b>Reptiles</b><br><em>160 · 2 entries</em></div></div>
+  <div class="cls sh"><span class="ic"></span><div><b>Shelters &amp; rescues</b><br><em>Exhibitors</em></div></div>
+ </div>
+</div>
+<div class="below"><h2>Just entered</h2><div class="row"><div></div><div></div><div></div><div></div></div></div>
+</body></html>

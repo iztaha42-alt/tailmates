@@ -10,7 +10,7 @@
 
         <div class="row g-4 g-lg-5 mt-0">
             <div class="col-lg-7">
-                <h1 class="tm-lede mb-2" style="font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.02">{{ $vet->clinic_name }} — {{ $vet->city }}.</h1>
+                <h1 class="tm-heading tm-title mb-2">{{ $vet->clinic_name }}<span class="d-block fs-4 text-ink-soft fw-bold mt-1">{{ $vet->city }}</span></h1>
                 <p class="fs-5 fw-semibold mb-0">{{ $vet->species_treated }}</p>
                 @if ($vet->bio)<p class="fs-17 lh-relaxed mt-3 mb-0" style="max-width: 62ch">{{ $vet->bio }}</p>@endif
                 <ul class="list-unstyled d-grid gap-2 text-ink-soft mt-4 mb-0">
@@ -44,7 +44,7 @@
                         <h2 id="book-h" class="tm-heading tm-h3">Request an appointment</h2>
                         @if ($isOwn)
                             <p class="text-ink-soft mt-2">This is your clinic. Pet owners book here; requests arrive on your dashboard.</p>
-                            <a href="{{ route('vet-profile.edit') }}" class="btn btn-dark">Edit clinic &amp; services</a>
+                            <a href="{{ route('vet-profile.edit') }}" class="btn btn-primary">Edit clinic &amp; services</a>
                         @elseif ($vet->services->isEmpty())
                             <p class="text-ink-soft mt-2 mb-0">Booking opens once the clinic lists a service.</p>
                         @else

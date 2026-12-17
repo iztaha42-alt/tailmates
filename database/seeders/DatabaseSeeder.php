@@ -42,6 +42,19 @@ class DatabaseSeeder extends Seeder
             ['Paws Haven Shelter', 'pawshaven@tailmates.test', 'Chicago'],
         ])->map(fn ($u) => User::create(['name' => $u[0], 'email' => $u[1], 'password' => 'password', 'city' => $u[2]]));
 
+        // Two of the listers are organisations: give them shelter accounts and public profiles.
+        foreach ([
+            'rescue@tailmates.test' => ['rescue', '210 Cedar St', 'Tue–Sun 11:00–18:00', 'A volunteer-run rescue. Most of our animals live in foster homes, so we can tell you how they behave in a real house.'],
+            'pawshaven@tailmates.test' => ['shelter', '1450 W Grand Ave', 'Mon–Sat 10:00–17:00', 'A small shelter with kennels, a cattery and a quiet room for rabbits. Visits by appointment so the animals are not overwhelmed.'],
+        ] as $email => [$kind, $address, $hours, $about]) {
+            $org = $listers->firstWhere('email', $email);
+            $org->update(['role' => User::ROLE_SHELTER]);
+            $org->shelterProfile()->create([
+                'name' => $org->name, 'kind' => $kind, 'city' => $org->city, 'address' => $address,
+                'phone' => '555-02'.rand(10, 99), 'opening_hours' => $hours, 'about' => $about,
+            ]);
+        }
+
         $animals = [
             ['dogs', 'Biscuit', 'Beagle', 'male', 26, 'medium', 120, [1, 1, 1, 1], 'Nose-first explorer who loves a long sniffy walk and then a long nap. House trained, knows sit and paw, and is fine with the cat next door.'],
             ['dogs', 'Atlas', 'Greyhound', 'male', 62, 'large', 0, [1, 1, 1, 0], 'Retired racer who is calmer than you would think. Two short walks a day and a soft bed is all he asks. Walks nicely on a lead; needs a home without small furries.'],

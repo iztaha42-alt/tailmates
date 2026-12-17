@@ -1,9 +1,9 @@
 <x-layout title="Find a vet">
-    <section class="bg-salmon">
+    <section class="bg-ring">
         <div class="tm-wrap py-5">
-            <h1 class="tm-heading mb-2" style="font-size: clamp(2.25rem, 5vw, 3.75rem)">Services: Veterinary</h1>
-            <p class="fs-5 mb-0" style="max-width: 56ch; opacity: .85">Clinics publish their services and prices here. Choose one, suggest a day, and the clinic confirms your appointment.</p>
-            <form method="get" class="row g-2 mt-3" style="max-width: 48rem">
+            <h1 class="tm-heading tm-title text-white mb-2">Find a vet</h1>
+            <p class="fs-17 text-on-purple mb-0" style="max-width: 56ch">Clinics publish their services and prices here. Choose one, suggest a day, and the clinic confirms your appointment.</p>
+            <form method="get" class="ring-search row g-2 mt-4 mx-0 align-items-center" style="max-width: 48rem" role="search" aria-label="Find a vet">
                 <div class="col-sm"><label for="v-q" class="visually-hidden">Service or clinic</label>
                     <input id="v-q" name="q" value="{{ $filters['q'] ?? '' }}" type="search" placeholder="Service or clinic, e.g. vaccination" class="form-control"></div>
                 <div class="col-sm-4"><label for="v-city" class="visually-hidden">Town</label>
@@ -11,7 +11,7 @@
                         <option value="">All towns</option>
                         @foreach ($cities as $city)<option @selected(($filters['city'] ?? '') === $city)>{{ $city }}</option>@endforeach
                     </select></div>
-                <div class="col-sm-auto d-grid"><button class="btn btn-dark"><x-icon name="search" class="icon-md" />Search</button></div>
+                <div class="col-sm-auto d-grid"><button class="btn btn-primary"><x-icon name="search" class="icon-md" />Search</button></div>
             </form>
         </div>
     </section>
@@ -20,11 +20,11 @@
         <p class="text-ink-soft mb-3">{{ $vets->total() }} {{ str('clinic')->plural($vets->total()) }}</p>
         <div class="d-grid gap-4">
             @forelse ($vets as $vet)
-                <article class="card shadow-tm border-0">
+                <article class="card border-0" data-reveal>
                     <div class="card-body p-4">
                         <div class="row g-4 g-lg-5">
                             <div class="col-lg-5">
-                                <h2 class="tm-lede fs-4 mb-1"><a href="{{ route('vets.show', $vet) }}" class="link-quiet">{{ $vet->clinic_name }} — {{ $vet->city }}.</a></h2>
+                                <h2 class="tm-lede fs-4 mb-1"><a href="{{ route('vets.show', $vet) }}" class="link-quiet">{{ $vet->clinic_name }}, {{ $vet->city }}</a></h2>
                                 <p class="fw-semibold mb-2">{{ $vet->species_treated }}</p>
                                 <p class="text-ink-soft mb-3" style="max-width: 60ch">{{ $vet->bio }}</p>
                                 <p class="d-flex flex-wrap column-gap-4 row-gap-1 small text-ink-soft mb-0">
@@ -41,7 +41,7 @@
                                     @endforeach
                                     </tbody>
                                 </table>
-                                <a href="{{ route('vets.show', $vet) }}" class="btn btn-dark mt-3">View clinic &amp; book <x-icon name="arrow-right" class="icon-sm" /></a>
+                                <a href="{{ route('vets.show', $vet) }}" class="btn btn-primary mt-3">View clinic &amp; book <x-icon name="arrow-right" class="icon-sm" /></a>
                             </div>
                         </div>
                     </div>

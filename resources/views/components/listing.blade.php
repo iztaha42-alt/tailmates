@@ -1,12 +1,16 @@
-@props(['animal'])
-<article class="tm-listing position-relative">
-    <x-photo :animal="$animal" />
-    <h3 class="tm-listing-title tm-lede fs-17 mt-3 mb-0">
-        <a href="{{ route('animals.show', $animal) }}" class="stretched-link">{{ $animal->lede() }}</a>
-    </h3>
-    <dl class="d-flex align-items-center gap-3 small text-ink-soft mt-2 mb-0">
-        <div class="d-flex align-items-center gap-1"><dt class="visually-hidden">Town</dt><x-icon name="pin" class="icon-xs" /><dd class="mb-0">{{ $animal->city }}</dd></div>
-        <div><dt class="visually-hidden">Size</dt><dd class="mb-0">{{ \App\Models\Animal::SIZES[$animal->size] }}</dd></div>
-        <div class="ms-auto"><dt class="visually-hidden">Adoption fee</dt><dd class="mb-0 fw-semibold text-body">{{ $animal->feeLabel() }}</dd></div>
-    </dl>
+@props(['animal', 'newest' => false, 'headingLevel' => 3])
+{{-- One show entry: photo, entry number, name, record line, town and fee. The newest entry on a page leads in full purple. --}}
+<article @class(['entry', 'is-newest' => $newest]) {{ $attributes }}>
+    @if ($animal->status === 'adopted')<x-rosette />@endif
+    <x-photo :animal="$animal" travel />
+    <div class="entry-body">
+        <p class="entry-no tm-code">{{ $animal->entryNumber() }} · <span class="fw-semibold">{{ $animal->category->code }} {{ $animal->category->name }}</span></p>
+        <h{{ $headingLevel }} class="entry-name"><a href="{{ route('animals.show', $animal) }}" class="stretched-link">{{ $animal->name }}</a></h{{ $headingLevel }}>
+        <p class="entry-record">{{ $animal->recordLine() }}</p>
+        <dl class="entry-meta">
+            <div class="d-flex align-items-center gap-1"><dt class="visually-hidden">Town</dt><x-icon name="pin" class="icon-xs" /><dd>{{ $animal->city }}</dd></div>
+            <div><dt class="visually-hidden">Size</dt><dd>{{ \App\Models\Animal::SIZES[$animal->size] }}</dd></div>
+            <div class="fee"><dt class="visually-hidden">Adoption fee</dt><dd>{{ $animal->feeLabel() }}</dd></div>
+        </dl>
+    </div>
 </article>

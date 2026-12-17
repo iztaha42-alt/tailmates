@@ -13,14 +13,14 @@ Audience/job: adopters narrowing down animals by category, size, age and town, t
 
 ## Direction contract
 
-THESIS: Tailmates is the local paper's "Pets & Animals" classifieds rebuilt as a working marketplace. Every animal gets a classified lede: bold condensed run-in caps packing the facts an adopter scans for. Refuses the pastel paw-print card grid with an orange "Adopt don't shop" hero.
+THESIS: The marketplace screens are the show's working rooms: the class list, each entry's card and record, the exhibitors' pages, the vet tent. Every animal is an entry with a typed entry number in a numbered class; an adopted entry wears the rosette. Refuses the stock card-grid marketplace.
 
-OWN-WORLD: Navy ink #1C2B4A shell bar; salmon classified newsprint #F3B7A0 for the category index rail and section bands; warm off-white ground #F7F5F0; red for the primary action only (shipped as #C8391F for 5:1 white-text contrast; the same red also marks errors and destructive actions, never selection, hover or focus); green #2F7A5B for positive status only. Archivo Narrow 700 for ledes and headings, Public Sans for UI and body. Categories carry classification numbers (110 Dogs, 120 Cats...). Photos at one fixed 4:5 ratio. Facts in tabular figures. Each colour means one thing sitewide; category colours never double as status.
+OWN-WORLD: Inherits Best in Show (home brief): Aubergine #2A1247 bar and text, Rosette Purple #5A1E9E for the active class, filters and primary buttons, Lilac #F1EBFA ground, white entry cards (16px corners, purple-tinted lift), Ribbon Gold #F2B632 only for rosettes and the List a pet pill. Bricolage Grotesque headings, Public Sans UI. Green/amber kept for status, written as ribbon text.
 
-STORY: The visitor sees immediately that animals are waiting, scans ledes, narrows with the index rail, opens one, and sends a request. Vets read as their own classified section ("Services: Veterinary").
+STORY: Narrow by class and filters, scan entry cards, open one (its photo travels into the page), send a request; owners and shelters manage entries from the dashboard.
 
-FIRST VIEWPORT: Navy top bar (wordmark, search, Adopt / Vets nav, sign in, red "List a pet"). Below, a salmon index rail left (280px) with numbered categories and counts, size/sex filters; right, page heading and a 4-column grid of 4:5 photo listings each led by its caps lede and a tabular fact row (town, size, fee; age already sits in the lede and size is a primary filter, so the row carries size instead of repeating age). Primary action: "List a pet" in the bar; per listing, open → "Request to adopt".
+FIRST VIEWPORT: Browse: lilac page, a purple class rail (codes, names, counts, filters) left; heading with count and sort; entry-card grid 2/3/4 columns. Primary action per entry: open, then "Ask to adopt".
 
-FORM: Classified column, candidate 7 of 7 on the grounded list; seed:bba18afd201fef7d. Raises: one-colour-one-meaning (orienteering), fixed 4:5 plates (botanical), tabular fact columns (datamatics), claims backed by fact lines (monochrome product).
+FORM: Best in Show, candidate 7 of 7; seed:e63447870716f722. Operate mode: restraint and scanability over spectacle.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

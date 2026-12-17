@@ -38,3 +38,25 @@ modalEl?.querySelector('[data-confirm-ok]').addEventListener('click', () => {
 modalEl?.addEventListener('hidden.bs.modal', () => {
     pendingForm = null;
 });
+
+// Motion: one law, rise and settle. Content is visible unless motion is welcome (see the head script);
+// then sections marked data-reveal rise in as they enter the viewport, siblings a beat apart.
+if (document.documentElement.classList.contains('motion-ok') && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in');
+            seen.unobserve(entry.target);
+        });
+    }, { rootMargin: '0px 0px -8% 0px' });
+
+    document.querySelectorAll('[data-reveal-group]').forEach((group) => {
+        [...group.children].forEach((child, i) => {
+            child.setAttribute('data-reveal', '');
+            child.style.setProperty('--i', String(i % 8));
+        });
+    });
+    document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+} else {
+    document.documentElement.classList.remove('motion-ok');
+}

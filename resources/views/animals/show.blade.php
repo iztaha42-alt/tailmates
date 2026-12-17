@@ -11,15 +11,16 @@
         <nav aria-label="Breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ route('animals.index') }}">Adopt</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('animals.index', ['category' => $animal->category->slug]) }}"><span class="tm-code">{{ $animal->category->code }}</span> {{ $animal->category->name }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('animals.index', ['category' => $animal->category->slug]) }}">{{ $animal->category->code }} {{ $animal->category->name }}</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ $animal->name }}</li>
             </ol>
         </nav>
 
         <div class="row g-4 g-lg-5 mt-0">
             <div class="col-lg-5">
-                <div class="sticky-lg-top" style="top: 1.5rem">
-                    <x-photo :animal="$animal" sizes="(min-width:992px) 40vw, 100vw" />
+                <div class="sticky-lg-top position-relative" style="top: 1.5rem">
+                    @if ($animal->status === 'adopted')<x-rosette class="rosette-lg lands" />@endif
+                    <x-photo :animal="$animal" travel class="shadow-tm" style="border-radius: var(--tm-radius)" />
                     @if ($animal->photo_credit)
                         <p class="mt-2 mb-0 text-ink-soft" style="font-size: .75rem">Photo: <a href="{{ $animal->photo_credit }}" rel="noopener" target="_blank">Wikimedia Commons</a> (demo image)</p>
                     @endif
@@ -27,10 +28,16 @@
             </div>
 
             <div class="col-lg-7">
-                <h1 class="tm-lede mb-3" style="font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.02">{{ $animal->lede() }}</h1>
+                <p class="entry-no tm-code fs-6 mb-1">{{ $animal->entryNumber() }} · {{ $animal->category->code }} {{ $animal->category->name }}</p>
+                <h1 class="tm-heading tm-display mb-2" style="font-size: clamp(2.6rem, 5vw, 4.5rem)">{{ $animal->name }}</h1>
+                <p class="fs-5 fw-semibold mb-3">{{ $animal->recordLine() }}</p>
                 <p class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 text-ink-soft mb-0">
                     <span class="d-inline-flex align-items-center gap-1"><x-icon name="pin" class="icon-sm" />{{ $animal->city }}</span>
-                    <span>Listed by {{ $animal->owner->name }}</span>
+                    @if ($animal->owner->isShelter() && $animal->owner->shelterProfile)
+                        <span class="d-inline-flex align-items-center gap-1"><x-icon name="house-heart" class="icon-sm" />Entered by <a href="{{ route('shelters.show', $animal->owner->shelterProfile) }}" class="fw-bold">{{ $animal->owner->shelterProfile->name }}</a></span>
+                    @else
+                        <span>Entered by {{ $animal->owner->name }}</span>
+                    @endif
                     <span>{{ $animal->created_at->diffForHumans() }}</span>
                     @if ($animal->status !== 'available')<x-status :status="$animal->status" :labels="\App\Models\Animal::STATUSES" />@endif
                 </p>
@@ -41,7 +48,7 @@
                             <div class="card-body">
                                 <table class="table table-facts mb-0">
                                     <caption class="visually-hidden">Details</caption>
-                                    <tr><th scope="row">Section</th><td>{{ $animal->category->name }}</td></tr>
+                                    <tr><th scope="row">Class</th><td>{{ $animal->category->name }}</td></tr>
                                     <tr><th scope="row">Breed</th><td>{{ $animal->breed ?: 'Not known' }}</td></tr>
                                     <tr><th scope="row">Sex</th><td>{{ \App\Models\Animal::SEXES[$animal->sex] }}</td></tr>
                                     <tr><th scope="row">Age</th><td>{{ $animal->ageLabel() }}</td></tr>
@@ -54,7 +61,7 @@
                     <div class="col-xl-6">
                         <div class="card h-100">
                             <div class="card-body">
-                                <h2 class="tm-lede tm-small-lede mb-2">Health &amp; home record</h2>
+                                <h2 class="tm-lede fs-5 mb-2">Health &amp; home record</h2>
                                 <ul class="list-group list-group-flush" style="--bs-list-group-bg: transparent; --bs-list-group-item-padding-x: 0">
                                     @foreach ($record as [$label, $yes])
                                         <li class="list-group-item d-flex align-items-center gap-2">
@@ -76,7 +83,7 @@
                 </div>
 
                 {{-- The one action on this page. --}}
-                <div id="request" class="card shadow-tm border-0 mt-5 mw-prose">
+                <div id="request" class="card border-0 mt-5 mw-prose" style="scroll-margin-top: 1.5rem">
                     <div class="card-body p-4">
                     @if ($isOwner)
                         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -87,7 +94,7 @@
                                 <button class="btn btn-outline-dark text-danger"><x-icon name="trash" class="icon-sm" />Remove</button>
                             </form>
                         </div>
-                        <h3 class="tm-lede tm-small-lede mt-4 mb-0">Adoption requests <span class="badge rounded-pill text-bg-dark align-text-top">{{ $requests->count() }}</span></h3>
+                        <h3 class="tm-lede fs-5 mt-4 mb-0">Adoption requests <span class="badge rounded-pill text-bg-primary align-text-top">{{ $requests->count() }}</span></h3>
                         <div class="list-group list-group-flush" style="--bs-list-group-bg: transparent; --bs-list-group-item-padding-x: 0">
                         @forelse ($requests as $r)
                             <div class="list-group-item py-3">
@@ -102,7 +109,7 @@
                                     <div class="d-flex gap-2 mt-3">
                                         <form method="post" action="{{ route('adoption-requests.update', $r) }}" data-confirm="Approve {{ $r->adopter->name }}? {{ $animal->name }} will be marked adopted and other pending requests declined.">
                                             @csrf @method('patch')<input type="hidden" name="status" value="approved">
-                                            <button class="btn btn-dark btn-sm"><x-icon name="check" class="icon-sm" />Approve</button>
+                                            <button class="btn btn-primary btn-sm"><x-icon name="check" class="icon-sm" />Approve and award the rosette</button>
                                         </form>
                                         <form method="post" action="{{ route('adoption-requests.update', $r) }}">
                                             @csrf @method('patch')<input type="hidden" name="status" value="declined">
@@ -129,7 +136,7 @@
                         <h2 class="tm-heading tm-h3">{{ $animal->name }} isn't taking new requests</h2>
                         <p class="text-ink-soft mt-2 mb-0">This animal is {{ strtolower(\App\Models\Animal::STATUSES[$animal->status]) }}. <a href="{{ route('animals.index', ['category' => $animal->category->slug]) }}" class="fw-semibold">See other {{ strtolower($animal->category->name) }}</a>.</p>
                     @else
-                        <h2 class="tm-heading tm-h3">Request to adopt {{ $animal->name }}</h2>
+                        <h2 class="tm-heading tm-h3">Ask to adopt {{ $animal->name }}</h2>
                         @auth
                             <p class="text-ink-soft mb-0">{{ $animal->owner->name }} reads every request and picks the best home. The fee of {{ $animal->feeLabel() }} is paid in person at handover.</p>
                             <form method="post" action="{{ route('adoption-requests.store', $animal) }}" class="mt-4 d-grid gap-3">
@@ -154,8 +161,8 @@
 
         @if ($similar->isNotEmpty())
             <section aria-labelledby="similar-h" class="mt-5 pt-4">
-                <h2 id="similar-h" class="tm-heading tm-h2 section-rule">More {{ strtolower($animal->category->name) }}</h2>
-                <div class="row row-cols-2 row-cols-md-4 gx-3 gx-md-4 gy-5 mt-0">
+                <h2 id="similar-h" class="tm-heading tm-h2 mb-4" data-reveal>More in {{ $animal->category->code }} {{ $animal->category->name }}</h2>
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4" data-reveal-group>
                     @foreach ($similar as $s)<div class="col"><x-listing :animal="$s" /></div>@endforeach
                 </div>
             </section>

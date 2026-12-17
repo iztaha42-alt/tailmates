@@ -83,6 +83,22 @@ class Animal extends Model
         return $this->fee > 0 ? config('tailmates.currency').number_format($this->fee) : 'No fee';
     }
 
+    /** The animal's show entry number, e.g. "Entry 024". */
+    public function entryNumber(): string
+    {
+        return 'Entry '.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+    }
+
+    /** One record line: breed (or class), sex and age, e.g. "Beagle · Male · 2 years". */
+    public function recordLine(): string
+    {
+        return implode(' · ', [
+            $this->breed ?: str($this->category->name)->singular(),
+            self::SEXES[$this->sex] ?? ucfirst($this->sex),
+            $this->ageLabel(),
+        ]);
+    }
+
     /** The classified lede: the facts an adopter scans for, packed into one line. */
     public function lede(): string
     {

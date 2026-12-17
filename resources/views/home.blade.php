@@ -1,91 +1,139 @@
 <x-layout>
-    {{-- Intro: the paper's Pets & Animals section front. --}}
-    <section class="bg-salmon">
-        <div class="tm-wrap py-5">
-            <div class="row g-4 g-lg-5 align-items-lg-end py-lg-4">
-                <div class="col-lg-6">
-                    <h1 class="tm-heading tm-display mb-3">Animals looking<br class="d-none d-sm-inline"> for a home</h1>
-                    <p class="fs-5 mb-0" style="max-width: 46ch; opacity: .85">{{ $availableCount }} {{ str('animal')->plural($availableCount) }} listed by people and shelters. Find one, send a request, and book their first vet visit in the same place.</p>
-                </div>
-                <div class="col-lg-6">
-                    <form action="{{ route('animals.index') }}" method="get" class="card border-0 shadow-tm">
-                        <div class="card-body p-3 p-sm-4">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label for="h-q" class="form-label">What are you looking for?</label>
-                                    <input id="h-q" name="q" type="search" placeholder="Name or breed, e.g. beagle" class="form-control">
-                                </div>
-                                <div class="col-sm-6">
-                                    <label for="h-cat" class="form-label">Section</label>
-                                    <select id="h-cat" name="category" class="form-select">
-                                        <option value="">All animals</option>
-                                        @foreach ($categories as $c)<option value="{{ $c->slug }}">{{ $c->name }}</option>@endforeach
-                                    </select>
-                                </div>
-                                <div class="col-sm-6">
-                                    <label for="h-city" class="form-label">Town</label>
-                                    <input id="h-city" name="city" type="text" placeholder="Any town" class="form-control">
-                                </div>
+    {{-- The ring: headline, search, and real entries floating in. --}}
+    <section class="bg-ring ring" aria-labelledby="ring-h">
+        <div class="tm-wrap pt-5">
+            <div class="row g-5 align-items-center pt-lg-4">
+                <div class="col-lg-6 ring-copy">
+                    <h1 id="ring-h" class="tm-heading tm-display text-white mb-4">Find the one who comes home with you</h1>
+                    <p class="fs-5 text-on-purple mb-4" style="max-width: 40ch">{{ $availableCount }} {{ str('animal')->plural($availableCount) }} waiting, entered by people, shelters and rescues near you.@if($adoptedCount) {{ $adoptedCount }} already wear the rosette.@endif</p>
+                    <form action="{{ route('animals.index') }}" method="get" role="search" class="ring-search" aria-label="Find an animal">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-sm-4">
+                                <label for="h-cat" class="visually-hidden">Animal</label>
+                                <select id="h-cat" name="category" class="form-select">
+                                    <option value="">Any animal</option>
+                                    @foreach ($categories as $c)<option value="{{ $c->slug }}">{{ $c->name }}</option>@endforeach
+                                </select>
                             </div>
-                            <button class="btn btn-dark w-100 mt-3"><x-icon name="search" class="icon-md" />Search animals</button>
+                            <div class="col-sm">
+                                <label for="h-city" class="visually-hidden">Town</label>
+                                <input id="h-city" name="city" type="text" placeholder="Town, e.g. Austin" class="form-control" autocomplete="address-level2">
+                            </div>
+                            <div class="col-sm-auto d-grid">
+                                <button class="btn btn-primary"><x-icon name="search" class="icon-md" />Search</button>
+                            </div>
                         </div>
                     </form>
+                </div>
+                <div class="col-lg-6 d-none d-md-block">
+                    <div class="ring-stage" aria-label="Some of the entries">
+                        @foreach ($floaters as $animal)
+                            <a href="{{ route('animals.show', $animal) }}" class="float-card">
+                                @if ($animal->status === 'adopted')<x-rosette />@endif
+                                <x-photo :animal="$animal" />
+                                <p class="float-name">{{ $animal->name }}</p>
+                                <p class="float-no tm-code">{{ $animal->entryNumber() }} · {{ $animal->status === 'adopted' ? 'Adopted' : $animal->city }}</p>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- The section index: classification numbers, like the paper. --}}
-    <section aria-labelledby="sections-h" class="tm-wrap pt-5">
-        <h2 id="sections-h" class="tm-heading tm-h2 mb-3">Browse by section</h2>
-        <ul class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 gx-4 gy-1 list-unstyled mb-0">
+    {{-- Show classes, overlapping the ring. --}}
+    <nav class="tm-wrap" aria-label="Classes">
+        <ul class="class-tiles list-unstyled mb-0">
             @foreach ($categories as $c)
-                <li class="col">
-                    <a href="{{ route('animals.index', ['category' => $c->slug]) }}" class="tm-section-link h-100">
-                        <span class="tm-lede d-block fs-4"><span class="tm-code text-ink-soft fs-5 me-1">{{ $c->code }}</span>{{ $c->name }}</span>
-                        <span class="d-block small text-ink-soft mt-1">{{ $c->animals_count }} available · {{ $c->blurb }}</span>
+                <li style="--i: {{ $loop->index }}" class="class-tile-wrap d-grid">
+                    <a href="{{ route('animals.index', ['category' => $c->slug]) }}" class="class-tile">
+                        <span class="tile-icon"><x-icon :name="$c->icon()" class="icon-lg" /></span>
+                        <span>
+                            <span class="tile-name">{{ $c->name }}</span>
+                            <span class="tile-meta"><span class="tm-code">{{ $c->code }}</span> · {{ $c->animals_count }} waiting</span>
+                        </span>
                     </a>
                 </li>
             @endforeach
+            <li style="--i: {{ $categories->count() }}" class="d-grid">
+                <a href="{{ route('shelters.index') }}" class="class-tile is-exhibitors">
+                    <span class="tile-icon"><x-icon name="house-heart" class="icon-lg" /></span>
+                    <span>
+                        <span class="tile-name">Shelters &amp; rescues</span>
+                        <span class="tile-meta">{{ $shelterCount }} on Tailmates</span>
+                    </span>
+                </a>
+            </li>
         </ul>
+    </nav>
+
+    <section aria-labelledby="latest-h" class="tm-wrap pt-5 pb-5 mt-lg-3">
+        <div class="d-flex align-items-end justify-content-between gap-3 mb-4" data-reveal>
+            <h2 id="latest-h" class="tm-heading tm-h2 mb-0">Just entered</h2>
+            <a href="{{ route('animals.index') }}" class="link-arrow">All {{ $availableCount }} animals <x-icon name="arrow-right" class="icon-sm" /></a>
+        </div>
+        @if ($latest->isEmpty())
+            <p class="text-ink-soft">No animals are waiting right now. <a href="{{ route('animals.create') }}">Enter the first one.</a></p>
+        @else
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4" data-reveal-group>
+                @foreach ($latest as $animal)<div class="col"><x-listing :animal="$animal" :newest="$loop->first" /></div>@endforeach
+            </div>
+        @endif
     </section>
 
-    <section aria-labelledby="latest-h" class="tm-wrap py-5">
-        <div class="d-flex align-items-baseline justify-content-between gap-3 mb-4">
-            <h2 id="latest-h" class="tm-heading tm-h2 mb-0">Just listed</h2>
-            <a href="{{ route('animals.index') }}" class="d-inline-flex align-items-center gap-1 fw-semibold link-underline-salmon">All {{ $availableCount }} animals <x-icon name="arrow-right" class="icon-sm" /></a>
-        </div>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 gx-3 gx-md-4 gy-5">
-            @foreach ($latest as $animal)<div class="col"><x-listing :animal="$animal" /></div>@endforeach
-        </div>
-    </section>
-
-    {{-- Services: Veterinary, its own classified section. --}}
-    <section aria-labelledby="vets-h" class="bg-ink">
+    {{-- The exhibitors. --}}
+    <section aria-labelledby="shelters-h" class="bg-lilac-deep">
         <div class="tm-wrap py-5">
-            <div class="row g-4 g-lg-5 py-lg-2">
-                <div class="col-lg-4">
-                    <h2 id="vets-h" class="tm-heading display-6 fw-bold text-white">Vets on Tailmates</h2>
-                    <p class="text-white-75 mt-3 mb-0">Clinics list their services and prices. Pick a service, suggest a day, and the clinic confirms.</p>
+            <div class="row g-4 g-lg-5 py-lg-3 align-items-center">
+                <div class="col-lg-4" data-reveal>
+                    <h2 id="shelters-h" class="tm-heading tm-h2 mb-3">Shelters &amp; rescues</h2>
+                    <p class="text-ink-soft lh-relaxed mb-4">Shelters and rescues get their own page: who they are, where to find them, opening hours, and every animal they have entered.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('shelters.index') }}" class="btn btn-primary">Find a shelter</a>
+                        <a href="{{ route('register', ['as' => 'shelter']) }}" class="btn btn-outline-dark">Join as a shelter</a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    @if ($shelters->isEmpty())
+                        <p class="text-ink-soft mb-0">No shelters have joined yet.</p>
+                    @else
+                        <ul class="row row-cols-1 row-cols-md-3 g-3 list-unstyled mb-0" data-reveal-group>
+                            @foreach ($shelters as $shelter)
+                                <li class="col"><x-exhibitor :shelter="$shelter" /></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- The vet tent. --}}
+    <section aria-labelledby="vets-h" class="bg-plum">
+        <div class="tm-wrap py-5">
+            <div class="row g-4 g-lg-5 py-lg-3">
+                <div class="col-lg-4" data-reveal>
+                    <h2 id="vets-h" class="tm-heading tm-h2 text-white">Vets on Tailmates</h2>
+                    <p class="text-on-purple lh-relaxed mt-3 mb-0">Clinics list their services and prices. Pick a service, suggest a day, and the clinic confirms.</p>
                     <div class="d-flex flex-wrap gap-2 mt-4">
                         <a href="{{ route('vets.index') }}" class="btn btn-light">Find a vet</a>
                         <a href="{{ route('register', ['as' => 'vet']) }}" class="btn btn-outline-light">Offer your services</a>
                     </div>
                 </div>
                 <div class="col-lg-8">
-                    <ul class="list-group list-group-flush border-top border-bottom border-white-15" style="--bs-list-group-bg: transparent; --bs-list-group-color: #fff; --bs-list-group-border-color: rgba(255,255,255,.15); --bs-list-group-item-padding-x: 0">
+                    <ul class="list-group list-group-flush border-top border-bottom border-white-15" style="--bs-list-group-bg: transparent; --bs-list-group-color: #fff; --bs-list-group-border-color: rgba(255,255,255,.15); --bs-list-group-item-padding-x: 0" data-reveal-group>
                         @forelse ($vets as $vet)
                             <li class="list-group-item position-relative py-3">
                                 <div class="row g-1 g-sm-4 align-items-baseline">
                                     <div class="col-sm">
-                                        <h3 class="tm-lede fs-5 mb-1"><a href="{{ route('vets.show', $vet) }}" class="stretched-link link-light text-decoration-none">{{ $vet->clinic_name }} — {{ $vet->city }}.</a></h3>
-                                        <p class="small text-white-75 mb-0">{{ $vet->species_treated }} · {{ $vet->services->pluck('name')->take(3)->join(', ') }}</p>
+                                        <h3 class="tm-lede fs-5 mb-1"><a href="{{ route('vets.show', $vet) }}" class="stretched-link link-light text-decoration-none">{{ $vet->clinic_name }}, {{ $vet->city }}</a></h3>
+                                        <p class="small text-on-purple mb-0">{{ $vet->species_treated }} · {{ $vet->services->pluck('name')->take(3)->join(', ') }}</p>
                                     </div>
-                                    <p class="col-sm-auto small text-white-75 mb-0">{{ $vet->services_count }} services from <span class="fw-semibold text-white">{{ $vet->services->min('price') !== null ? config('tailmates.currency').$vet->services->min('price') : '—' }}</span></p>
+                                    <p class="col-sm-auto small text-on-purple mb-0">{{ $vet->services_count }} services from <span class="fw-bold text-white">{{ $vet->services->min('price') !== null ? config('tailmates.currency').$vet->services->min('price') : '—' }}</span></p>
                                 </div>
                             </li>
                         @empty
-                            <li class="list-group-item text-white-75 py-4">No clinics have joined yet.</li>
+                            <li class="list-group-item text-on-purple py-4">No clinics have joined yet.</li>
                         @endforelse
                     </ul>
                 </div>
@@ -94,12 +142,12 @@
     </section>
 
     <section class="tm-wrap py-5">
-        <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 py-lg-2">
+        <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 py-lg-3" data-reveal>
             <div>
                 <h2 class="tm-heading tm-h2 mb-1">Rehoming an animal?</h2>
-                <p class="text-ink-soft mb-0">Listing is free. You read every request and choose who adopts.</p>
+                <p class="text-ink-soft mb-0">Entering is free. You read every request and choose who adopts.</p>
             </div>
-            <a href="{{ route('animals.create') }}" class="btn btn-primary btn-lg"><x-icon name="plus" class="icon-md" />List a pet</a>
+            <a href="{{ route('animals.create') }}" class="btn btn-gold btn-lg"><x-icon name="plus" class="icon-md" />List a pet</a>
         </div>
     </section>
 </x-layout>

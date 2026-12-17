@@ -1,16 +1,17 @@
-@props(['animal', 'sizes' => '(min-width: 992px) 25vw, 50vw'])
-<div {{ $attributes->class(['ratio tm-photo']) }}>
+@props(['animal', 'travel' => false, 'sizes' => null])
+{{-- An entry's photo at the one fixed 4:5 ratio. With travel, the photo carries a view-transition name so it glides into the animal's page. --}}
+<div {{ $attributes->class(['ratio tm-photo'])->merge(['style' => $travel ? 'view-transition-name: entry-'.$animal->id : null]) }}>
     @if ($animal->photoUrl())
         <img src="{{ $animal->photoUrl() }}" alt="{{ $animal->name }}, {{ $animal->breed ?: $animal->category->name }}" loading="lazy">
     @else
-        {{-- No photo yet: set like a text-only classified. --}}
+        {{-- No photo yet: the class and name, set large. --}}
         <div class="tm-photo-empty">
-            <span class="tm-code small">{{ $animal->category->code }} · {{ $animal->category->name }}</span>
+            <x-icon :name="$animal->category->icon()" />
             <span class="tm-lede">{{ $animal->name }}</span>
-            <span class="small fw-semibold">No photo yet</span>
+            <span class="small fw-bold">No photo yet</span>
         </div>
     @endif
     @if ($animal->status !== 'available')
-        <span @class(['tm-photo-badge badge badge-photo text-white', 'bg-success' => $animal->status === 'adopted', 'bg-warning' => $animal->status === 'reserved'])>{{ \App\Models\Animal::STATUSES[$animal->status] }}</span>
+        <span class="ribbon is-{{ $animal->status }}">{{ \App\Models\Animal::STATUSES[$animal->status] }}</span>
     @endif
 </div>

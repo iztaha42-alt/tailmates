@@ -18,7 +18,7 @@
                 <x-field name="species_treated" label="Animals you treat" :value="$vet->species_treated" placeholder="Dogs, cats, rabbits" class="col-sm-6" />
                 <x-field name="bio" type="textarea" label="About the clinic" :value="$vet->bio" rows="4" class="col-12" />
             </div>
-            <button class="btn btn-dark mt-4">Save clinic details</button>
+            <button class="btn btn-primary mt-4">Save clinic details</button>
         </form>
 
         @if ($vet->exists)

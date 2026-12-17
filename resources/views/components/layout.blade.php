@@ -5,7 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ? $title.' · Tailmates' : 'Tailmates · Adopt an animal, find a vet' }}</title>
-    <meta name="description" content="Tailmates: browse animals looking for a home by category, list a pet for adoption, and find vets offering services.">
+    <meta name="description" content="Tailmates: animals waiting for a home, listed by people, shelters and rescues. Find one by class and town, ask to adopt, and find a vet.">
+    <meta name="theme-color" content="#2a1247">
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ok');</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -13,7 +15,7 @@
 
 <nav class="navbar navbar-expand-lg navbar-tm" aria-label="Main">
     <div class="tm-wrap w-100 d-flex flex-wrap align-items-center gap-3 gap-lg-4">
-        <a href="{{ route('home') }}" class="navbar-brand me-0">Tailmates</a>
+        <a href="{{ route('home') }}" class="navbar-brand me-0"><x-rosette class="brand-mark position-static" label="" style="filter:none; width:1.6rem; height:2.1rem" />Tailmates</a>
 
         <form action="{{ route('animals.index') }}" method="get" role="search" class="d-none d-md-block flex-grow-1" style="max-width: 560px">
             <label for="site-search" class="visually-hidden">Search animals</label>
@@ -24,7 +26,7 @@
             </div>
         </form>
 
-        <a href="{{ route('animals.create') }}" class="btn btn-primary btn-sm ms-auto d-lg-none"><x-icon name="plus" class="icon-sm" />List a pet</a>
+        <a href="{{ route('animals.create') }}" class="btn btn-gold btn-sm ms-auto d-lg-none"><x-icon name="plus" class="icon-sm" />List a pet</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
             <x-icon name="menu" /> Menu
         </button>
@@ -36,9 +38,10 @@
             </form>
             <ul class="navbar-nav align-items-lg-center gap-lg-2">
                 <li class="nav-item"><a href="{{ route('animals.index') }}" @class(['nav-link', 'active' => request()->routeIs('animals.*')]) @if(request()->routeIs('animals.*')) aria-current="page" @endif>Adopt</a></li>
+                <li class="nav-item"><a href="{{ route('shelters.index') }}" @class(['nav-link', 'active' => request()->routeIs('shelters.*')]) @if(request()->routeIs('shelters.*')) aria-current="page" @endif>Shelters &amp; rescues</a></li>
                 <li class="nav-item"><a href="{{ route('vets.index') }}" @class(['nav-link', 'active' => request()->routeIs('vets.*')]) @if(request()->routeIs('vets.*')) aria-current="page" @endif>Vets</a></li>
                 @auth
-                    <li class="nav-item"><a href="{{ route('dashboard') }}" @class(['nav-link', 'active' => request()->routeIs('dashboard', 'vet-profile.*')])>Dashboard</a></li>
+                    <li class="nav-item"><a href="{{ route('dashboard') }}" @class(['nav-link d-inline-flex align-items-center gap-2', 'active' => request()->routeIs('dashboard', 'vet-profile.*', 'shelter-profile.*')])>@if(auth()->user()->avatar)<img src="{{ auth()->user()->avatar }}" alt="" class="avatar" referrerpolicy="no-referrer">@endif Dashboard</a></li>
                     <li class="nav-item">
                         <form action="{{ route('logout') }}" method="post">@csrf<button class="nav-link">Sign out</button></form>
                     </li>
@@ -46,7 +49,7 @@
                     <li class="nav-item"><a href="{{ route('login') }}" @class(['nav-link', 'active' => request()->routeIs('login')])>Sign in</a></li>
                 @endauth
                 <li class="nav-item d-none d-lg-block ms-lg-2">
-                    <a href="{{ route('animals.create') }}" class="btn btn-primary"><x-icon name="plus" class="icon-sm" />List a pet</a>
+                    <a href="{{ route('animals.create') }}" class="btn btn-gold"><x-icon name="plus" class="icon-sm" />List a pet</a>
                 </li>
             </ul>
         </div>
@@ -67,27 +70,45 @@
     {{ $slot }}
 </main>
 
-<footer class="bg-ink footer-tm">
-    <div class="tm-wrap py-5 small">
-        <div class="row g-4 justify-content-between">
-            <div class="col-lg-6">
-                <p class="tm-heading fs-3 text-white mb-2">Tailmates</p>
-                <p class="mb-0">Adopt an animal, rehome one, and find a vet to look after it. Fees and prices are shown for information; payment is arranged directly with the lister or clinic.</p>
-            </div>
-            <div class="col-lg-auto d-flex gap-5">
-                <ul class="list-unstyled d-grid gap-2 mb-0">
-                    <li><a href="{{ route('animals.index') }}">Browse animals</a></li>
-                    <li><a href="{{ route('animals.create') }}">List a pet</a></li>
-                </ul>
-                <ul class="list-unstyled d-grid gap-2 mb-0">
-                    <li><a href="{{ route('vets.index') }}">Find a vet</a></li>
-                    <li><a href="{{ route('register', ['as' => 'vet']) }}">Join as a vet</a></li>
-                </ul>
-            </div>
+<footer class="bg-plum footer-tm">
+    <div class="tm-wrap py-5">
+        <div class="row g-5 py-lg-3">
+            <section class="col-lg-5" aria-labelledby="about-h">
+                <h2 id="about-h" class="tm-heading text-white fs-2 mb-3">About Tailmates</h2>
+                <p class="mb-3 lh-relaxed">Tailmates is a show where the prize is a home. People, shelters and rescues enter animals that need one; each entry gets a number and a class. When an animal is adopted, its entry wears the gold rosette.</p>
+                <p class="mb-0 lh-relaxed">Listing and asking to adopt are free and need an account, so every request comes from a real person. Fees and vet prices are shown for information; you arrange payment directly with the lister or clinic.</p>
+            </section>
+            <nav class="col-lg-7" aria-label="Footer">
+                <div class="row g-4">
+                    <div class="col-6 col-md-4">
+                        <p class="footer-head">Adopt</p>
+                        <ul class="list-unstyled d-grid gap-2 mb-0">
+                            <li><a href="{{ route('animals.index') }}">All animals</a></li>
+                            <li><a href="{{ route('animals.index', ['category' => 'dogs']) }}">Dogs</a></li>
+                            <li><a href="{{ route('animals.index', ['category' => 'cats']) }}">Cats</a></li>
+                            <li><a href="{{ route('animals.create') }}">List a pet</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <p class="footer-head">Shelters &amp; rescues</p>
+                        <ul class="list-unstyled d-grid gap-2 mb-0">
+                            <li><a href="{{ route('shelters.index') }}">Find a shelter</a></li>
+                            <li><a href="{{ route('register', ['as' => 'shelter']) }}">Join as a shelter</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <p class="footer-head">Vets</p>
+                        <ul class="list-unstyled d-grid gap-2 mb-0">
+                            <li><a href="{{ route('vets.index') }}">Find a vet</a></li>
+                            <li><a href="{{ route('register', ['as' => 'vet']) }}">Join as a vet</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
         </div>
     </div>
     <div class="border-top border-white-15">
-        <p class="tm-wrap py-3 mb-0 text-white-50" style="font-size: .75rem">School project with demo data: people, animals and clinics are invented. Animal photos from Wikimedia Commons; each listing links its source.</p>
+        <p class="tm-wrap py-3 mb-0 text-white-50" style="font-size: .8125rem">School project with demo data: people, animals, shelters and clinics are invented. Animal photos from Wikimedia Commons; each listing links its source.</p>
     </div>
 </footer>
 

@@ -4,17 +4,37 @@
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
             <div>
                 <h1 class="tm-heading tm-title mb-1">Hello, {{ $user->name }}</h1>
-                <p class="text-ink-soft mb-0">{{ $user->isVet() ? 'Your clinic, appointments and adoptions in one place.' : 'Your listings, requests and vet appointments in one place.' }}</p>
+                <p class="text-ink-soft mb-0">{{ $user->isVet() ? 'Your clinic, appointments and adoptions in one place.' : ($user->isShelter() ? 'Your shelter page, entries and requests in one place.' : 'Your listings, requests and vet appointments in one place.') }}</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
                 @if ($user->isVet())<a href="{{ route('vet-profile.edit') }}" class="btn btn-outline-dark">Edit clinic &amp; services</a>@endif
-                <a href="{{ route('animals.create') }}" class="btn btn-primary"><x-icon name="plus" class="icon-sm" />List a pet</a>
+                @if ($user->isShelter())<a href="{{ route('shelter-profile.edit') }}" class="btn btn-outline-dark">Edit shelter page</a>@endif
+                <a href="{{ route('animals.create') }}" class="btn btn-gold"><x-icon name="plus" class="icon-sm" />List a pet</a>
             </div>
         </div>
 
+        @if ($user->isShelter())
+            <section class="card bg-ring border-0 p-4 p-lg-5 mt-5" aria-labelledby="shelter-h">
+                @if ($user->shelterProfile)
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <div class="me-auto">
+                            <h2 id="shelter-h" class="tm-heading tm-h3 text-white mb-1">{{ $user->shelterProfile->name }}</h2>
+                            <p class="text-on-purple mb-0">{{ \App\Models\ShelterProfile::KINDS[$user->shelterProfile->kind] ?? 'Shelter' }} in {{ $user->shelterProfile->city }}. Every animal you list appears on your public page.</p>
+                        </div>
+                        <a href="{{ route('shelters.show', $user->shelterProfile) }}" class="btn btn-light">View your page</a>
+                        <a href="{{ route('shelter-profile.edit') }}" class="btn btn-outline-light">Edit</a>
+                    </div>
+                @else
+                    <h2 id="shelter-h" class="tm-heading tm-h3 text-white mb-1">Set up your shelter page</h2>
+                    <p class="text-on-purple mb-3">Add your address, visiting hours and a few words about you, so you show in Shelters &amp; rescues.</p>
+                    <div><a href="{{ route('shelter-profile.edit') }}" class="btn btn-gold">Set up shelter page</a></div>
+                @endif
+            </section>
+        @endif
+
         @if ($user->isVet())
             <section class="mt-5" aria-labelledby="clinic-h">
-                <h2 id="clinic-h" class="tm-heading tm-h3 section-rule">Appointment requests @if($vet)— {{ $vet->clinic_name }}@endif</h2>
+                <h2 id="clinic-h" class="tm-heading tm-h3 section-rule">Appointment requests @if($vet)at {{ $vet->clinic_name }}@endif</h2>
                 @if (!$vet)
                     <p class="text-ink-soft mt-3">Set up your clinic so pet owners can find and book you. <a href="{{ route('vet-profile.edit') }}" class="fw-semibold">Set up clinic</a></p>
                 @elseif ($clinicAppointments->isEmpty())
@@ -34,7 +54,7 @@
                                     <td class="text-end">
                                         @if ($a->status === 'pending')
                                             <div class="d-flex justify-content-end gap-2">
-                                                <form method="post" action="{{ route('appointments.update', $a) }}">@csrf @method('patch')<input type="hidden" name="status" value="accepted"><button class="btn btn-dark btn-sm">Accept</button></form>
+                                                <form method="post" action="{{ route('appointments.update', $a) }}">@csrf @method('patch')<input type="hidden" name="status" value="accepted"><button class="btn btn-primary btn-sm">Accept</button></form>
                                                 <form method="post" action="{{ route('appointments.update', $a) }}">@csrf @method('patch')<input type="hidden" name="status" value="declined"><button class="btn btn-outline-dark btn-sm">Decline</button></form>
                                             </div>
                                         @endif
@@ -66,7 +86,7 @@
                                 <td class="text-end">
                                     @if ($r->status === 'pending' && $r->animal->status !== 'adopted')
                                         <div class="d-flex justify-content-end gap-2">
-                                            <form method="post" action="{{ route('adoption-requests.update', $r) }}" data-confirm="Approve {{ $r->adopter->name }}? {{ $r->animal->name }} will be marked adopted and other pending requests declined.">@csrf @method('patch')<input type="hidden" name="status" value="approved"><button class="btn btn-dark btn-sm">Approve</button></form>
+                                            <form method="post" action="{{ route('adoption-requests.update', $r) }}" data-confirm="Approve {{ $r->adopter->name }}? {{ $r->animal->name }} will be marked adopted and other pending requests declined.">@csrf @method('patch')<input type="hidden" name="status" value="approved"><button class="btn btn-primary btn-sm">Approve</button></form>
                                             <form method="post" action="{{ route('adoption-requests.update', $r) }}">@csrf @method('patch')<input type="hidden" name="status" value="declined"><button class="btn btn-outline-dark btn-sm">Decline</button></form>
                                         </div>
                                     @endif
@@ -82,7 +102,7 @@
         <section class="mt-5" aria-labelledby="mine-h">
             <h2 id="mine-h" class="tm-heading tm-h3 section-rule">Your listings</h2>
             @if ($myAnimals->isEmpty())
-                <p class="text-ink-soft mt-3">You haven't listed an animal. <a href="{{ route('animals.create') }}" class="fw-semibold">List a pet</a> — it's free.</p>
+                <p class="text-ink-soft mt-3">You haven't listed an animal. <a href="{{ route('animals.create') }}" class="fw-semibold">List a pet</a>. It's free.</p>
             @else
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 mt-0">
                     @foreach ($myAnimals as $a)

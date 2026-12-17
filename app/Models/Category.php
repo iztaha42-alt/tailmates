@@ -14,6 +14,15 @@ class Category extends Model
         return $this->hasMany(Animal::class);
     }
 
+    /** The icon drawn on this class's tile. */
+    public function icon(): string
+    {
+        return match ($this->slug) {
+            'dogs' => 'dog', 'cats' => 'cat', 'rabbits' => 'rabbit', 'birds' => 'bird',
+            'small-pets' => 'rat', 'reptiles' => 'turtle', default => 'heart',
+        };
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
