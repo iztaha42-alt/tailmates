@@ -134,12 +134,12 @@ td code { font-size: 7.9pt; }
     <li><b>8</b>Views: the HTML templates<span>resources/views</span></li>
     <li><b>9</b>CSS and JavaScript<span>resources/css, resources/js, Vite</span></li>
     <li><b>10</b>Automated tests<span>tests/</span></li>
-    <li><b>11</b>Walkthroughs: following real actions end to end<span>adopt, list, approve, book</span></li>
+    <li><b>11</b>Walkthroughs: following real actions end to end<span>adopt, list, approve, book, Google, shelter</span></li>
     <li><b>A</b>Glossary of Laravel terms used in this guide</li>
   </ol>
   <div class="callout" style="margin-top:8mm">
     <p><b>How to read this guide.</b> Each chapter covers one folder. Every file written for this project has a salmon header with its path, then a plain-English explanation, the important lines of code, and what they do. Files that Laravel generates and that were not changed (for example <code>config/session.php</code>) are mentioned only where they matter.</p>
-    <p>Chapter 11 then follows four real actions through all the files at once, which is the best way to see how the pieces fit together.</p>
+    <p>Chapter 11 then follows six real actions through all the files at once, which is the best way to see how the pieces fit together.</p>
   </div>
 </section>
 
@@ -185,19 +185,21 @@ td code { font-size: 7.9pt; }
 <div class="tree">api/index.php                     <i>Vercel entry point (one line)</i>
 app/
   Database/NeonPostgresConnector.php  <i>lets the live site reach the Neon database</i>
-  Http/Controllers/                <i>10 controllers: the logic behind every page and form</i>
-    Auth/LoginController.php, Auth/RegisterController.php
-  Models/                         <i>User, Category, Animal, AdoptionRequest, VetProfile, VetService, Appointment</i>
+  Http/Controllers/                <i>13 controllers: the logic behind every page and form</i>
+    Auth/LoginController.php, Auth/RegisterController.php, Auth/GoogleController.php
+  Models/                         <i>User, Category, Animal, AdoptionRequest, ShelterProfile,</i>
+                                  <i>VetProfile, VetService, Appointment</i>
   Providers/AppServiceProvider.php <i>small start-up settings</i>
   Support/Photos.php               <i>saves photos on disk (local) or Vercel Blob (live)</i>
 bootstrap/app.php                 <i>builds the app; decides where guests are sent</i>
 config/tailmates.php              <i>the project's own settings (currency, photo storage)</i>
+config/services.php               <i>keys for "Sign in with Google"</i>
 database/
   migrations/                     <i>the table definitions, in order</i>
-  seeders/DatabaseSeeder.php       <i>demo users, animals and clinics</i>
+  seeders/DatabaseSeeder.php       <i>demo users, shelters, animals and clinics</i>
 resources/
-  css/app.css                     <i>Bootstrap 5 re-skinned in the Tailmates colours</i>
-  js/app.js                       <i>loads Bootstrap's JS; the "are you sure?" dialog</i>
+  css/app.css                     <i>Bootstrap 5 re-skinned in the "Best in Show" style</i>
+  js/app.js                       <i>Bootstrap's JS, the "are you sure?" dialog, scroll reveal</i>
   views/                          <i>Blade templates: layout, components and pages</i>
 routes/web.php                    <i>every URL of the site</i>
 tests/Feature/                    <i>automated tests</i>
@@ -294,8 +296,16 @@ public function boot(): void
   <p>Config files read values from environment variables (the <code>.env</code> file locally, or Vercel's settings live) with a default as the second argument. The code then uses <code>config('tailmates.currency')</code> anywhere. Keeping these in one file means the same code works locally (photos on disk) and on Vercel (photos in Blob storage) without changes.</p>
   <p><b>config/database.php</b> is Laravel's standard file with one change: the <code>pgsql</code> connection reads <code>DATABASE_URL</code>, the variable name Neon's Vercel integration provides.</p>
 
+  <h2 class="file"><b>config/services.php</b><span>keys for “Sign in with Google”</span></h2>
+<pre>'google' => [
+    'client_id' => env('GOOGLE_CLIENT_ID'),
+    'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+],</pre>
+  <p>Laravel's file for third-party services, with one entry added. Google gives a <b>client ID</b> and <b>client secret</b> when you register the site in Google Cloud Console; they are read from environment variables, so they never appear in the code. <code>redirect</code> is the address Google sends people back to after they sign in; a path starting with <code>/</code> is turned into a full URL for the current site. If the two keys are missing, the Google button simply does not appear (see <code>GoogleController::enabled()</code> in chapter 6).</p>
+
   <h2 class="file"><b>.env</b><span>local secrets and settings (not in Git)</span></h2>
-  <p>Holds the app key used to encrypt cookies, and the local database settings (<code>DB_HOST=mysql</code>, user <code>sail</code>). It is listed in <code>.gitignore</code>, so passwords never reach GitHub; the live values are stored in Vercel instead.</p>
+  <p>Holds the app key used to encrypt cookies, the local database settings (<code>DB_HOST=mysql</code>, user <code>sail</code>) and, when Google sign-in is wanted, <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>. It is listed in <code>.gitignore</code>, so passwords never reach GitHub; the live values are stored in Vercel instead.</p>
 
   <h2 class="file"><b>compose.yaml</b><span>the local Docker setup (Laravel Sail)</span></h2>
   <p>Describes two containers: <code>laravel.test</code> (PHP 8.6 serving the site on port 80) and <code>mysql</code> (MySQL 8.4). <code>sail up -d</code> starts both, so nobody has to install PHP or MySQL on their own computer.</p>
@@ -325,10 +335,20 @@ public function boot(): void
   <h2>The three groups</h2>
   <table>
     <tr><th style="width:17%">Group</th><th style="width:47%">Routes</th><th>Who can use them</th></tr>
-    <tr><td><b>Public</b></td><td><code>GET /</code> home · <code>GET /animals</code> browse · <code>GET /animals/{animal}</code> one animal · <code>GET /vets</code> · <code>GET /vets/{vetProfile}</code></td><td>Everyone, signed in or not.</td></tr>
-    <tr><td><b>guest</b></td><td><code>GET|POST /register</code> · <code>GET|POST /login</code></td><td>Only people <em>not</em> signed in; a signed-in user is redirected away.</td></tr>
+    <tr><td><b>Public</b></td><td><code>GET /</code> home · <code>GET /animals</code> browse · <code>GET /animals/{animal}</code> one animal · <code>GET /vets</code> · <code>GET /vets/{vetProfile}</code> · <code>GET /shelters</code> · <code>GET /shelters/{shelterProfile}</code></td><td>Everyone, signed in or not.</td></tr>
+    <tr><td><b>guest</b></td><td><code>GET|POST /register</code> · <code>GET|POST /login</code> · the four Google routes (below)</td><td>Only people <em>not</em> signed in; a signed-in user is redirected away.</td></tr>
     <tr><td><b>auth</b></td><td>Everything else (below)</td><td>Only signed-in (registered) users. Guests are redirected by the rule in <code>bootstrap/app.php</code>.</td></tr>
   </table>
+
+  <h2>Sign in with Google (in the <code>guest</code> group)</h2>
+  <table>
+    <tr><th style="width:9%">Method</th><th style="width:30%">URL</th><th style="width:30%">Controller</th><th>What it does</th></tr>
+    <tr><td>GET</td><td><code>/auth/google</code></td><td>GoogleController@redirect</td><td>Send the visitor to Google's sign-in screen</td></tr>
+    <tr><td>GET</td><td><code>/auth/google/callback</code></td><td>GoogleController@callback</td><td>Google sends them back here</td></tr>
+    <tr><td>GET</td><td><code>/join/google</code></td><td>GoogleController@finish</td><td>First time only: “one last step” form</td></tr>
+    <tr><td>POST</td><td><code>/join/google</code></td><td>GoogleController@store</td><td>Create the account and sign in</td></tr>
+  </table>
+  <p>They sit in the <code>guest</code> group because only someone who is not signed in needs them. The two shelter directory pages (<code>/shelters</code>, <code>/shelters/{shelterProfile}</code>) are public, like the vet pages.</p>
 
   <h2>Members-only routes (the <code>auth</code> group)</h2>
   <table>
@@ -348,6 +368,7 @@ public function boot(): void
     <tr><td>GET|PUT</td><td><code>/vet-profile</code></td><td>VetProfileController</td><td>Edit clinic (vets only)</td></tr>
     <tr><td>POST</td><td><code>/vet-services</code></td><td>VetServiceController@store</td><td>Add a service</td></tr>
     <tr><td>DELETE</td><td><code>/vet-services/{id}</code></td><td>VetServiceController@destroy</td><td>Remove a service</td></tr>
+    <tr><td>GET|PUT</td><td><code>/shelter-profile</code></td><td>ShelterProfileController</td><td>Edit shelter page (shelters only)</td></tr>
   </table>
   <div class="callout">
     <p><b>Why is <code>/animals/{animal}</code> the last line of the file?</b> Routes are matched from top to bottom. If <code>/animals/{animal}</code> came first, the address <code>/animals/create</code> would match it with <code>{animal} = "create"</code> and give a 404. Putting the catch-all last lets <code>/animals/create</code> match first.</p>
@@ -372,6 +393,10 @@ public function boot(): void
     <span class="box ink">users</span><span class="arrow">1 → 1</span><span class="box sal">vet_profiles</span><span class="arrow">1 → many</span><span class="box sal">vet_services</span><span class="arrow">1 → many</span><span class="box">appointments</span><span class="arrow">many → 1</span><span class="box ink">users</span>
   </div>
   <div class="flow"><span class="box sal">categories</span><span class="arrow">1 → many</span><span class="box sal">animals</span></div>
+  <div class="flow">
+    <span class="box ink">users</span><span class="arrow">1 → 1</span><span class="box sal">shelter_profiles</span><span class="arrow">same user_id</span><span class="box sal">animals</span>
+  </div>
+  <p class="small muted">A shelter's animals are not linked to <code>shelter_profiles</code> directly: they belong to the shelter's user account, and the profile finds them through the shared <code>user_id</code>.</p>
 
   <h2 class="file"><b>0001_01_01_000000_create_users_table.php</b><span>Laravel default</span></h2>
   <p>Creates <code>users</code> (id, name, unique email, hashed password, “remember me” token, timestamps), plus <code>password_reset_tokens</code> and <code>sessions</code>. The other two default migrations create the <code>cache</code> and <code>jobs</code> tables that Laravel can use; this project barely needs them.</p>
@@ -380,10 +405,10 @@ public function boot(): void
 <pre>$table->string('role', 16)->default('member')->after('email');   <span class="c">// "member" or "vet"</span>
 $table->string('city')->nullable()->after('role');
 $table->string('phone', 32)->nullable()->after('city');</pre>
-  <p>Adds the three columns the marketplace needs to the existing users table. The role decides whether someone gets a clinic profile.</p>
+  <p>Adds the three columns the marketplace needs to the existing users table. The role decides whether someone gets a clinic profile. (A third role, <code>"shelter"</code>, was added later; the column did not need to change, because it is plain text.)</p>
 
   <h2 class="file"><b>…_100100_create_categories_table.php</b></h2>
-  <p><code>categories</code>: <code>name</code> (“Dogs”), <code>slug</code> (“dogs”, used in URLs, unique), <code>code</code> (110, the classified-ad section number, unique) and an optional <code>blurb</code>.</p>
+  <p><code>categories</code>: <code>name</code> (“Dogs”), <code>slug</code> (“dogs”, used in URLs, unique), <code>code</code> (110, the show class number, unique) and an optional <code>blurb</code>.</p>
 
   <h2 class="file"><b>…_100200_create_animals_table.php</b></h2>
 <pre>$table->foreignId('user_id')->constrained()->cascadeOnDelete();
@@ -419,11 +444,32 @@ $table->unique(['animal_id', 'user_id']);                         <span class="c
   </table>
   <p><code>down()</code> drops the tables in reverse order, because a table cannot be dropped while another table's foreign key still points at it.</p>
 
+  <h2 class="file"><b>2026_12_17_100000_add_google_and_shelters.php</b><span>Google sign-in and shelters</span></h2>
+<pre>Schema::table('users', function (Blueprint $table) {
+    $table->string('google_id')->nullable()->unique()->after('email');
+    $table->string('avatar')->nullable()->after('google_id');
+    $table->string('password')->nullable()->change();       <span class="c">// Google users have no password</span>
+});
+Schema::create('shelter_profiles', function (Blueprint $table) {
+    $table->id();  $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
+    $table->string('name');  $table->string('kind', 12)->default('shelter');   <span class="c">// "shelter" or "rescue"</span>
+    $table->string('city');  $table->string('address')->nullable();  $table->string('phone', 32)->nullable();
+    $table->string('website')->nullable();  $table->string('opening_hours')->nullable();
+    $table->text('about')->nullable();  $table->timestamps();
+});</pre>
+  <ul>
+    <li><b><code>google_id</code></b> is the account number Google gives each person. It is <b>unique</b>, so one Google account can be linked to only one Tailmates user. It is nullable, because people who join with email and password do not have one.</li>
+    <li><b><code>avatar</code></b>: the address of the Google profile picture, shown in the top bar.</li>
+    <li><b><code>password</code> becomes nullable</b> (<code>->change()</code> alters an existing column): Google users never choose a Tailmates password.</li>
+    <li><b><code>shelter_profiles</code></b> works like <code>vet_profiles</code>: <code>user_id</code> is unique, so each shelter account has at most one public page, and deleting the account deletes the page. <code>down()</code> drops this table and the two new user columns.</li>
+  </ul>
+
   <h2 class="file"><b>database/seeders/DatabaseSeeder.php</b><span>demo data</span></h2>
   <p>Run by <code>php artisan db:seed</code> (or <code>migrate:fresh --seed</code>). It fills an empty database with invented demo content:</p>
   <ol class="steps">
     <li>Creates the six categories from the <code>CATEGORIES</code> constant (110 Dogs … 160 Reptiles).</li>
     <li>Creates the demo adopter and four listers; every password is <code>password</code> (the <code>hashed</code> cast on the User model hashes it automatically).</li>
+    <li>Two of the listers are organisations: <code>rescue@tailmates.test</code> (Second Chance Rescue, a rescue in Austin) and <code>pawshaven@tailmates.test</code> (Paws Haven Shelter, a shelter in Chicago). Their role is changed to <code>shelter</code> and each gets a shelter profile with an address, opening hours and a short “about” text.</li>
     <li>Creates 20 animals, sharing them between the listers with <code>$i % $listers->count()</code> (the remainder of the division cycles 0, 1, 2, 3, 0 …). <code>created_at</code> is spaced 7 hours apart so “Just listed” has a sensible order.</li>
     <li><code>downloadPhoto()</code> searches Wikimedia Commons (free-licensed images) for the breed, keeps the first portrait-ish JPEG, saves it through <code>Photos::put()</code> and stores the Commons page as <code>photo_credit</code>. It waits 1.5 s between searches to respect Commons' rate limits, and if anything fails (no internet) it returns no photo instead of crashing.</li>
     <li>Adds one pending adoption request from the demo adopter for Biscuit, so the dashboards are not empty.</li>
@@ -444,13 +490,21 @@ $table->unique(['animal_id', 'user_id']);                         <span class="c
 
   <h2 class="file"><b>app/Models/User.php</b></h2>
 <pre>#[Fillable(['name', 'email', 'password', 'role', 'city', 'phone'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable
 {
     public const ROLE_MEMBER = 'member';
     public const ROLE_VET = 'vet';
+    public const ROLE_SHELTER = 'shelter';
+    public const ROLES = [                         <span class="c">// the choices on the sign-up page: [title, description]</span>
+        self::ROLE_MEMBER => ['Adopter or lister', 'Find an animal, or rehome one.'],
+        self::ROLE_SHELTER => ['Shelter or rescue', 'List your animals under your organisation.'],
+        self::ROLE_VET => ['Vet or clinic', 'Offer services and take bookings.'],
+    ];
     protected function casts(): array { return ['email_verified_at' => 'datetime', 'password' => 'hashed']; }
-    public function isVet(): bool { return $this->role === self::ROLE_VET; }
+    public function isVet(): bool     { return $this->role === self::ROLE_VET; }
+    public function isShelter(): bool { return $this->role === self::ROLE_SHELTER; }
+    public function shelterProfile(): HasOne    { return $this->hasOne(ShelterProfile::class); }
     public function animals(): HasMany          { return $this->hasMany(Animal::class); }
     public function adoptionRequests(): HasMany { return $this->hasMany(AdoptionRequest::class); }
     public function vetProfile(): HasOne        { return $this->hasOne(VetProfile::class); }
@@ -460,14 +514,22 @@ class User extends Authenticatable
     <li><b>extends Authenticatable</b>: Laravel's base class for anyone who can sign in.</li>
     <li><b>Hidden</b>: the password hash and remember token are never included if a user is turned into JSON or an array.</li>
     <li><b><code>'password' => 'hashed'</code></b>: whenever a password is saved, it is automatically hashed with bcrypt. The plain password is never stored.</li>
-    <li>The role constants avoid typing <code>'vet'</code> as loose text in many places (a typo would be a silent bug).</li>
+    <li>The role constants avoid typing <code>'vet'</code> as loose text in many places (a typo would be a silent bug). <b><code>ROLES</code></b> lists the three account types in one place: the sign-up form draws one tile per entry, and the controllers validate the chosen role with <code>Rule::in(array_keys(User::ROLES))</code>, so adding a role means changing only this list.</li>
+    <li><b><code>google_id</code> and <code>avatar</code> are deliberately not fillable.</b> A sign-up form must never be able to set someone's Google id (that would let a person link their account to somebody else's Google login). Only <code>GoogleController</code> sets them, with <code>forceFill()</code>, which fills columns even when they are not on the list. <code>google_id</code> is also hidden.</li>
     <li><code>$user->animals()->create([...])</code> creates an animal with <code>user_id</code> already filled in, which is how listings are always tied to the signed-in user.</li>
   </ul>
 
   <h2 class="file"><b>app/Models/Category.php</b></h2>
 <pre>public function animals(): HasMany { return $this->hasMany(Animal::class); }
+public function icon(): string
+{
+    return match ($this->slug) {
+        'dogs' => 'dog', 'cats' => 'cat', 'rabbits' => 'rabbit', 'birds' => 'bird',
+        'small-pets' => 'rat', 'reptiles' => 'turtle', default => 'heart',
+    };
+}
 public function getRouteKeyName(): string { return 'slug'; }</pre>
-  <p><code>getRouteKeyName</code> makes route model binding look categories up by <code>slug</code> instead of id, so URLs read <code>dogs</code> rather than <code>1</code>.</p>
+  <p><code>getRouteKeyName</code> makes route model binding look categories up by <code>slug</code> instead of id, so URLs read <code>dogs</code> rather than <code>1</code>. <b><code>icon()</code></b> picks the drawing for each category (the site calls categories “classes”, like at a show): it is used on the home page class tiles, the browse page's class list and the “no photo yet” block. <code>match</code> compares the slug against each option, and <code>default</code> covers any new category.</p>
 
   <h2 class="file"><b>app/Models/Animal.php</b><span>the central model</span></h2>
 <pre>public const SEXES = ['female' => 'Female', 'male' => 'Male'];
@@ -510,7 +572,20 @@ public function feeLabel(): string
     ]);
     return $this->name.' — '.implode(', ', $parts).'.'.($extras ? ' '.ucfirst(implode(', ', $extras)).'.' : '');
 }</pre>
-  <p>Builds the one-line “classified ad” headline used on cards and the animal page, for example <b>Biscuit — Beagle, M, 2 yrs. Neutered, vaccinated.</b> If no breed is given it uses the category in the singular (“Dog”). <code>array_filter</code> removes the <code>null</code> entries, so only true facts are listed.</p>
+  <p>Builds a one-line “classified ad” headline, for example <b>Biscuit — Beagle, M, 2 yrs. Neutered, vaccinated.</b> If no breed is given it uses the category in the singular (“Dog”). <code>array_filter</code> removes the <code>null</code> entries, so only true facts are listed. Since the redesign the templates no longer call <code>lede()</code>; they use the two helpers below instead.</p>
+<pre>public function entryNumber(): string
+{
+    return 'Entry '.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+}
+public function recordLine(): string
+{
+    return implode(' · ', [
+        $this->breed ?: str($this->category->name)->singular(),
+        self::SEXES[$this->sex] ?? ucfirst($this->sex),
+        $this->ageLabel(),
+    ]);
+}</pre>
+  <p>The site presents animals like entries at a pet show. <b><code>entryNumber()</code></b> turns the database id into a show number: <code>str_pad</code> adds zeros on the left until there are three digits, so animal 24 becomes “Entry 024”. <b><code>recordLine()</code></b> gives the short line under the name on every card and on the animal's page, for example “Beagle · Male · 2 years”.</p>
 
   <h2 class="file"><b>app/Models/AdoptionRequest.php</b></h2>
 <pre>#[Fillable(['animal_id', 'user_id', 'message', 'phone', 'status'])]
@@ -518,6 +593,23 @@ public const STATUSES = ['pending' => 'Waiting for reply', 'approved' => 'Approv
 public function animal(): BelongsTo  { return $this->belongsTo(Animal::class); }
 public function adopter(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }</pre>
   <p>One person's request to adopt one animal. <code>adopter()</code> is the user who sent it; the lister is reached through <code>$request->animal->owner</code>.</p>
+
+  <h2 class="file"><b>app/Models/ShelterProfile.php</b><span>a shelter's or rescue's public page</span></h2>
+<pre>#[Fillable(['name', 'kind', 'city', 'address', 'phone', 'website', 'opening_hours', 'about'])]
+class ShelterProfile extends Model
+{
+    public const KINDS = ['shelter' => 'Shelter', 'rescue' => 'Rescue'];
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function animals(): HasMany
+    {
+        return $this->hasMany(Animal::class, 'user_id', 'user_id');
+    }
+}</pre>
+  <ul>
+    <li><code>user_id</code> is not fillable: the profile is always created through <code>$user->shelterProfile()</code>, which fills it in.</li>
+    <li><code>KINDS</code> works like the constants in <code>Animal</code>: the key is stored, the value is shown, and the controller validates against the keys.</li>
+    <li><b><code>animals()</code></b> is the interesting part. Animals do not have a <code>shelter_profile_id</code> column; they belong to a <em>user</em>. The two extra arguments say “match <code>animals.user_id</code> with <em>this profile's</em> <code>user_id</code>”, so the profile can reach every animal its account has listed without changing the animals table. The directory uses it to count waiting animals with <code>withCount</code>.</li>
+  </ul>
 
   <h2 class="file"><b>app/Models/VetProfile.php · VetService.php · Appointment.php</b></h2>
   <table>
@@ -544,14 +636,30 @@ public function adopter(): BelongsTo { return $this->belongsTo(User::class, 'use
   <h2 class="file"><b>HomeController.php</b><span>GET /</span></h2>
 <pre>public function __invoke()
 {
+    $withPhoto = fn ($q) => $q->whereNotNull('photo_path')->with('category')->latest();
+    $floaters = $withPhoto(Animal::available())->take(2)->get();
+    if ($adopted = $withPhoto(Animal::where('status', 'adopted'))->first()) {
+        $floaters->push($adopted);
+    } elseif ($third = $withPhoto(Animal::available())->skip(2)->first()) {
+        $floaters->push($third);
+    }
     return view('home', [
         'categories' => Category::withCount(['animals' => fn ($q) => $q->available()])->orderBy('code')->get(),
         'latest' => Animal::available()->with('category')->latest()->take(8)->get(),
+        'floaters' => $floaters,
         'availableCount' => Animal::available()->count(),
+        'adoptedCount' => Animal::where('status', 'adopted')->count(),
+        'shelters' => ShelterProfile::withCount(['animals as available_count' => fn ($q) => $q->available()])
+            ->orderByDesc('available_count')->take(3)->get(),
+        'shelterCount' => ShelterProfile::count(),
         'vets' => VetProfile::with('services')->withCount('services')->latest()->take(4)->get(),
     ]);
 }</pre>
   <p>A controller with a single job can use <code>__invoke</code> (the route then names just the class). <b>withCount</b> adds an <code>animals_count</code> to each category, counting only available animals. <b>with('category')</b> is <b>eager loading</b>: it fetches all eight animals' categories in one extra query instead of one query per animal (the “N+1 problem”).</p>
+  <ul>
+    <li><b><code>floaters</code></b> are the three photo cards that float in the purple hero. <code>$withPhoto</code> is a small reusable function (a closure) that adds “has a photo, newest first” to any query. The first two are waiting animals; the third is the newest adopted animal, so the hero shows a gold rosette, or, if nothing has been adopted yet, the third waiting animal.</li>
+    <li><b><code>shelters</code></b>: the three shelters with the most animals waiting, for the “Shelters &amp; rescues” band. <code>'animals as available_count'</code> gives the count a custom name. <code>adoptedCount</code> and <code>shelterCount</code> are shown as numbers in the hero and on the shelters tile.</li>
+  </ul>
 
   <h2 class="file"><b>AnimalController.php</b><span>browse, view, list, edit, remove</span></h2>
   <h3>index(): the browse page with filters</h3>
@@ -682,21 +790,104 @@ DB::transaction(function () use ($adoptionRequest, $animal, $status) {
     'name' => ['required', 'string', 'max:80'],
     'email' => ['required', 'email', 'max:160', 'unique:users,email'],
     'city' => ['required', 'string', 'max:60'],
-    'role' => ['required', Rule::in([User::ROLE_MEMBER, User::ROLE_VET])],
+    'role' => ['required', Rule::in(array_keys(User::ROLES))],
     'password' => ['required', 'confirmed', Password::min(8)],
 ]);
 $user = User::create($data);
 Auth::login($user);
 $request->session()->regenerate();
-return $user->isVet()
-    ? redirect()->intended(route('vet-profile.edit'))->with('status', 'Welcome to Tailmates. ...')
-    : redirect()->intended(route('animals.index'))->with('status', 'Welcome to Tailmates.');</pre>
+return redirect()->intended(self::firstPage($user))->with('status', match ($user->role) {
+    User::ROLE_VET => 'Welcome to Tailmates. Set up your clinic so pet owners can find you.',
+    User::ROLE_SHELTER => 'Welcome to Tailmates. Set up your shelter profile so adopters can find you.',
+    default => 'Welcome to Tailmates.',
+});
+
+public static function firstPage(User $user): string
+{
+    return match ($user->role) {
+        User::ROLE_VET => route('vet-profile.edit'),
+        User::ROLE_SHELTER => route('shelter-profile.edit'),
+        default => route('animals.index'),
+    };
+}</pre>
   <ul>
     <li><code>unique:users,email</code> refuses an email that already has an account. <code>confirmed</code> requires a matching <code>password_confirmation</code> field.</li>
-    <li>The role must be exactly “member” or “vet”, so nobody can make themselves an admin by editing the form.</li>
+    <li>The role must be one of the keys of <code>User::ROLES</code> (member, shelter or vet), so nobody can make themselves an admin by editing the form.</li>
     <li>The password is hashed automatically by the model's cast. The new user is signed in at once, and the session ID is regenerated (protection against session fixation).</li>
-    <li><b><code>redirect()->intended(...)</code></b>: if the person was stopped on the way to listing or adopting a pet, they are sent back there now; otherwise members go to the animals page and vets to their clinic set-up.</li>
+    <li><b><code>redirect()->intended(...)</code></b>: if the person was stopped on the way to listing or adopting a pet, they are sent back there now. Otherwise <b><code>firstPage()</code></b> decides: members go to the animals page, vets to their clinic set-up, shelters to their shelter page set-up. It is <code>public static</code> so that <code>GoogleController</code> can use the same rule for people who join with Google.</li>
+    <li><b>create()</b> shows the form. <code>?as=vet</code> or <code>?as=shelter</code> in the URL preselects that role (the “Join as a shelter” buttons use it); an unknown value falls back to member.</li>
   </ul>
+
+  <h2 class="file"><b>Auth/GoogleController.php</b><span>“Sign in with Google”</span></h2>
+  <p>Signing in with Google uses <b>OAuth</b>: instead of typing a password into Tailmates, the visitor proves who they are to Google, and Google tells Tailmates who they are. The package <b>Laravel Socialite</b> (<code>laravel/socialite</code> in <code>composer.json</code>) does the technical part. The controller has four steps.</p>
+<pre>public static function enabled(): bool
+{
+    return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
+}
+public function redirect()
+{
+    if (! self::enabled()) {
+        return redirect()->route('login')->with('error', "Google sign-in isn't set up on this site yet. ...");
+    }
+    return Socialite::driver('google')->redirect();          <span class="c">// off to Google's sign-in screen</span>
+}</pre>
+  <p><b>enabled()</b> is true only when both Google keys are set. The Google button checks it and hides itself when they are missing, so a copy of the site without keys simply shows the normal email form. If someone opens <code>/auth/google</code> anyway, <b>redirect()</b> sends them back to sign-in with an explanation instead of failing.</p>
+<pre>public function callback(Request $request)
+{
+    try {
+        $google = Socialite::driver('google')->user();        <span class="c">// the Google profile: id, name, email, avatar</span>
+    } catch (Throwable) {
+        return redirect()->route('login')->with('error', "Google sign-in didn't complete. Please try again.");
+    }
+    <span class="c">// (also: no email shared → back to sign-in with a message)</span>
+    $user = User::where('google_id', $google->getId())->first()
+        ?? User::where('email', $google->getEmail())->first();
+    if ($user) {
+        $user->forceFill([
+            'google_id' => $google->getId(),
+            'avatar' => $user->avatar ?: $google->getAvatar(),
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ])->save();
+        return $this->signIn($request, $user, route('dashboard'));
+    }
+    $request->session()->put('google_signup', [
+        'id' => $google->getId(), 'name' => ..., 'email' => $google->getEmail(), 'avatar' => $google->getAvatar(),
+    ]);
+    return redirect()->route('google.finish');
+}</pre>
+  <ul>
+    <li>Google sends the visitor back to <code>/auth/google/callback</code>. <code>Socialite::driver('google')->user()</code> asks Google for their profile. If anything goes wrong (they pressed Cancel, the link expired), the <code>catch</code> turns the error into a friendly message.</li>
+    <li><b>Returning users</b> are found first by <code>google_id</code>, then by email. <code>??</code> means “if the first is null, try the second”. Matching by email links Google to an account that first joined with email and password, so the same person does not end up with two accounts. They are signed in straight away and go to the dashboard (or the page they wanted).</li>
+    <li>Google has already checked the email address, so <code>email_verified_at</code> is filled in if it was empty.</li>
+    <li><b>First-time visitors</b> are <em>not</em> created yet, because Tailmates still needs to know their role and town. Their Google profile waits in the session under <code>google_signup</code>, and they are sent to <code>/join/google</code>.</li>
+  </ul>
+<pre>public function store(Request $request)
+{
+    $pending = $request->session()->get('google_signup');
+    if (! $pending) {
+        return redirect()->route('register');
+    }
+    $data = $request->validate([
+        'name' => ['required', 'string', 'max:80'],
+        'city' => ['required', 'string', 'max:60'],
+        'role' => ['required', Rule::in(array_keys(User::ROLES))],
+    ]);
+    if (User::where('email', $pending['email'])->exists()) { ... back to sign-in ... }
+    $user = new User($data + ['email' => $pending['email']]);
+    $user->forceFill(['google_id' => $pending['id'], 'avatar' => $pending['avatar'], 'email_verified_at' => now()])->save();
+    $request->session()->forget('google_signup');
+    return $this->signIn($request, $user, RegisterController::firstPage($user), 'Welcome to Tailmates.');
+}</pre>
+  <ul>
+    <li><b>finish()</b> shows <code>auth/google-finish.blade.php</code> with the pending Google profile; <b>store()</b> receives that form. Both send anyone without a pending profile to the normal registration page, so the step cannot be used to create an account without Google.</li>
+    <li>The <b>email comes from the session, not from the form</b>, so it is always the address Google confirmed. The form only supplies name, town and role.</li>
+    <li>If the same email was registered with a password in the meantime, no second account is made; the visitor is sent to sign in.</li>
+    <li>The user is created with no password. <code>google_id</code> and <code>avatar</code> are set with <code>forceFill</code> because they are not fillable (chapter 5). The pending profile is then removed from the session.</li>
+    <li><b>signIn()</b>, a private helper, signs the user in with “remember me” on, regenerates the session ID, and redirects to the intended URL or the default page with a welcome message.</li>
+  </ul>
+  <div class="callout">
+    <p><b>Can a Google user sign in with the password form?</b> No. Their password column is empty, so there is nothing for a typed password to match, and <code>LoginController</code> refuses an empty password field. They use the Google button instead. A test checks this (chapter 10).</p>
+  </div>
 
   <h2 class="file"><b>Auth/LoginController.php</b><span>sign in and out</span></h2>
 <pre>if (! Auth::attempt($credentials, $request->boolean('remember'))) {
@@ -715,6 +906,7 @@ return redirect()->intended(route('dashboard'));</pre>
     <tr><td><code>sent</code></td><td>Requests they sent, with each animal's category and owner eager-loaded.</td></tr>
     <tr><td><code>myAppointments</code></td><td>Vet appointments they booked, with the clinic.</td></tr>
     <tr><td><code>clinicAppointments</code></td><td>Only for vets: appointments for any of their clinic's services, pending first, then by date.</td></tr>
+    <tr><td><code>user</code></td><td>The account itself. For shelters, the template reads <code>$user->shelterProfile</code> to show the shelter panel (chapter 8).</td></tr>
   </table>
 
   <h2 class="file"><b>VetController.php</b><span>GET /vets and /vets/{vetProfile}</span></h2>
@@ -739,6 +931,35 @@ $data = $request->validate([
 ]);
 $request->user()->appointments()->create($data);</pre>
   <p>The service rule checks that the chosen service exists <b>and belongs to this clinic</b>, so nobody can book clinic A's page with clinic B's service id. The date must be from tomorrow onwards. <code>TIMES</code> (morning / afternoon / evening) is a constant shared with the templates. <b>update()</b> lets only the vet who owns the service accept or decline.</p>
+
+  <h2 class="file"><b>ShelterController.php</b><span>GET /shelters and /shelters/{shelterProfile}</span></h2>
+<pre>$filters = $request->validate([
+    'q' => ['nullable', 'string', 'max:80'],
+    'city' => ['nullable', 'string', 'max:60'],
+    'kind' => ['nullable', Rule::in(array_keys(ShelterProfile::KINDS))],
+]);
+$shelters = ShelterProfile::query()
+    ->withCount(['animals as available_count' => fn ($q) => $q->available()])
+    ->when($filters['q'] ?? null, fn ($q, $term) => $q->whereLike('name', "%{$term}%"))
+    ->when($filters['city'] ?? null, fn ($q, $v) => $q->whereLike('city', "%{$v}%"))
+    ->when($filters['kind'] ?? null, fn ($q, $v) => $q->where('kind', $v))
+    ->orderByDesc('available_count')->orderBy('name')
+    ->paginate(12)->withQueryString();</pre>
+  <p><b>index()</b> is the public “Shelters &amp; rescues” directory. It works like the animal browse page: the search values are validated first, and <code>when()</code> adds each condition only if it was given. Visitors can search by <b>name</b>, by <b>town</b> and by <b>kind</b> (shelter or rescue). Shelters with the most animals waiting come first, then alphabetical. It also passes the list of towns for the search box's suggestions.</p>
+  <p><b>show()</b> is one shelter's public page. It loads the shelter's available animals (<code>where('user_id', $shelterProfile->user_id)</code>, newest first) and counts how many of its animals have been adopted, shown as “Rosettes won”.</p>
+
+  <h2 class="file"><b>ShelterProfileController.php</b><span>a shelter's own page editor</span></h2>
+<pre>abort_unless($user->isShelter(), 403, 'Only shelter and rescue accounts have a shelter profile.');
+...
+$data = $request->validate([
+    'name' => ['required', 'string', 'max:80'],
+    'kind' => ['required', Rule::in(array_keys(ShelterProfile::KINDS))],
+    'city' => ['required', 'string', 'max:60'],
+    'website' => ['nullable', 'url:http,https', 'max:160'],
+    ...   <span class="c">// address, phone, opening_hours, about: optional text</span>
+]);
+$request->user()->shelterProfile()->updateOrCreate([], $data);</pre>
+  <p>A copy of the <code>VetProfileController</code> pattern. Both <code>edit()</code> and <code>update()</code> stop anyone who is not a shelter account with a 403. <code>edit()</code> shows the existing profile, or a new one pre-filled with the account's name and town. <code>url:http,https</code> accepts only real web addresses (so a <code>javascript:</code> link cannot be saved). <code>updateOrCreate([], $data)</code> goes through the user's own relationship, so a shelter can only ever edit its own page. After saving, the shelter appears in the directory.</p>
 </section>
 
 <!-- ============ 7 PHOTOS ============ -->
@@ -779,10 +1000,14 @@ $request->user()->appointments()->create($data);</pre>
   <p>Every page starts with <code>&lt;x-layout title="…"&gt;</code>, and its content goes into <code>{{ $slot }}</code>. The layout contains:</p>
   <ul>
     <li>The <code>&lt;head&gt;</code>: page title (“Biscuit · Tailmates”), description, and <code>@vite([...])</code>, which adds the built CSS and JS files.</li>
+    <li>A one-line script, also in the head, that runs before the page is drawn:
+<pre>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ok');</pre>
+      It adds the class <code>motion-ok</code> to the page only if the visitor has <em>not</em> asked their system for reduced motion. All scroll and entrance animations in the CSS start with <code>.motion-ok</code>, so people who get dizzy from motion (or have JavaScript off) simply see the content, still and complete.</li>
     <li>A “Skip to content” link for keyboard users.</li>
-    <li>The navy navbar: brand, search box (it submits to <code>/animals?q=…</code>), Adopt / Vets links (highlighted with <code>aria-current</code> on the current section), then <code>@auth</code> Dashboard + Sign out, or <code>@else</code> Sign in, and the red “List a pet” button. Sign out is a small POST form, because signing out changes data and must be CSRF-protected.</li>
+    <li>The dark plum top bar: the brand with a small rosette, a search box (it submits to <code>/animals?q=…</code>), Adopt / Shelters &amp; rescues / Vets links (highlighted with <code>aria-current</code> on the current section), then <code>@auth</code> Dashboard + Sign out, or <code>@else</code> Sign in, and the gold “List a pet” button. A user who joined with Google sees their Google picture (<code>avatar</code>) next to “Dashboard”. Sign out is a small POST form, because signing out changes data and must be CSRF-protected.</li>
     <li>The flash message bar: shows <code>session('status')</code> in green or <code>session('error')</code> in red, with <code>role="status"</code> so screen readers announce it.</li>
-    <li>The footer, and one shared Bootstrap confirmation dialog used by <code>app.js</code>.</li>
+    <li>The footer: an <b>About Tailmates</b> section that explains the idea (a show where the prize is a home; adopted entries wear the gold rosette; listing and asking need an account; fees are paid directly), link columns for Adopt, Shelters &amp; rescues and Vets, and the demo-data note.</li>
+    <li>One shared Bootstrap confirmation dialog used by <code>app.js</code>.</li>
   </ul>
   <div class="grid2">
     <div class="card">
@@ -791,15 +1016,31 @@ $request->user()->appointments()->create($data);</pre>
     </div>
     <div class="card">
       <h3>listing.blade.php</h3>
-      <p class="small">One animal card: photo, the lede headline as a link, town, size and fee. <code>stretched-link</code> makes the whole card clickable. Used on the home page, browse page and “More dogs”.</p>
+      <p class="small">One animal as a show “entry” card: photo, entry number and class (“Entry 024 · 110 Dogs”), the name as a link, the record line, then town, size and fee. <code>stretched-link</code> makes the whole card clickable. An adopted animal wears the rosette. With <code>:newest="true"</code> the card is drawn in full purple; pages pass it for the first card of the newest animals. <code>headingLevel</code> lets each page choose the right heading level for the name.</p>
     </div>
     <div class="card">
       <h3>photo.blade.php</h3>
-      <p class="small">The animal photo in a fixed-ratio box, lazy-loaded, with alt text (name and breed). Without a photo it shows a text block styled like a newspaper classified. Shows a “Reserved” or “Adopted” badge when not available.</p>
+      <p class="small">The animal photo in a fixed 4:5 box, lazy-loaded, with alt text (name and breed). Without a photo it shows the class icon and the name set large, with “No photo yet”. A reserved or adopted animal gets a coloured ribbon across the corner. With <code>travel</code>, the box gets a <code>view-transition-name</code> (<code>entry-5</code>), so the browser can glide the photo from the card into the animal's own page (chapter 9).</p>
+    </div>
+    <div class="card">
+      <h3>rosette.blade.php</h3>
+      <p class="small">The gold rosette an adopted entry wears, drawn as SVG. A small PHP loop works out 40 points around a circle, alternating between two radii, to make the pleated edge; two ribbon tails hang below. It is <code>aria-hidden</code>, because the ribbon text already says “Adopted”. The layout uses a small one as the brand mark.</p>
+    </div>
+    <div class="card">
+      <h3>exhibitor.blade.php</h3>
+      <p class="small">One shelter or rescue in a list: a circle with its first letter, the kind (Shelter / Rescue), the name as a link to its page, the town, and how many animals are waiting (<code>available_count</code>). Used on the directory and on the home page.</p>
+    </div>
+    <div class="card">
+      <h3>role-picker.blade.php</h3>
+      <p class="small">“I'm joining as”: one radio tile for each entry in <code>User::ROLES</code>, with an icon, title and description. Shared by the normal sign-up form and the Google “one last step” form, so both always offer the same roles.</p>
+    </div>
+    <div class="card">
+      <h3>google-button.blade.php</h3>
+      <p class="small">The “Continue with Google” button (white, with Google's coloured G, as Google's branding rules ask) followed by an “or” divider. Everything is inside <code>@if (GoogleController::enabled())</code>, so without Google keys nothing is shown.</p>
     </div>
     <div class="card">
       <h3>status.blade.php · icon.blade.php</h3>
-      <p class="small"><b>status</b>: a coloured pill for a status: green for approved/accepted/adopted, amber for pending/reserved, grey otherwise. <b>icon</b>: inline SVG icons (from the Lucide set) chosen by name, hidden from screen readers because they are decoration.</p>
+      <p class="small"><b>status</b>: a coloured pill for a status: green for approved/accepted/adopted, amber for pending/reserved, red for declined, grey otherwise. <b>icon</b>: inline SVG icons (from the Lucide set) chosen by name, hidden from screen readers because they are decoration.</p>
     </div>
   </div>
   <p class="small muted"><b>vendor/pagination/tailmates.blade.php</b>: the page-number links (“1–12 of 20”, Previous, numbers, Next), styled for the site and selected in <code>AppServiceProvider</code>.</p>
@@ -807,23 +1048,27 @@ $request->user()->appointments()->create($data);</pre>
   <h2>Pages</h2>
   <table>
     <tr><th style="width:26%">Template</th><th>What it shows</th></tr>
-    <tr><td><code>home.blade.php</code></td><td>Salmon intro with the number of animals and a search form (text, section, town); “Browse by section” with each category's code and available count; “Just listed” (8 newest cards); the navy vets section (4 clinics with services and lowest price); “Rehoming an animal?” call to action.</td></tr>
-    <tr><td><code>animals/index.blade.php</code></td><td>Left “index rail” with the numbered sections and filter radios (size, sex, age) and town; it folds away on phones. On the right: the heading and result count, a sort dropdown (submits itself on change; a <code>&lt;noscript&gt;</code> button for browsers without JavaScript), the cards grid, an empty state, and page links. A small <code>$link()</code> helper at the top builds filter URLs that keep the other active filters.</td></tr>
-    <tr><td><code>animals/show.blade.php</code></td><td>Breadcrumb, photo (and photo credit), lede headline, facts table, health checklist, description, then <b>one action box</b> whose content depends on the visitor (next page).</td></tr>
+    <tr><td><code>home.blade.php</code></td><td>The purple hero (“the ring”): headline, how many animals wait and how many already wear the rosette, a search form (animal class and town), and the three <code>floaters</code> as tilted photo cards. Below it the <b>class tiles</b> (one per category with its icon, code and waiting count, plus a “Shelters &amp; rescues” tile) overlap the hero's lower edge. Then “Just entered” (8 newest entries, the first in purple), the “Shelters &amp; rescues” band (three <code>exhibitor</code> cards), the plum vets section (4 clinics with services and lowest price) and the “Rehoming an animal?” call to action.</td></tr>
+    <tr><td><code>animals/index.blade.php</code></td><td>Left purple “class rail” with the numbered classes (each with its icon and count), filter radios (size, sex, age) and town; it folds away on phones. On the right: the heading and result count, a sort dropdown (submits itself on change; a <code>&lt;noscript&gt;</code> button for browsers without JavaScript), the cards grid, an empty state, and page links. A small <code>$link()</code> helper at the top builds filter URLs that keep the other active filters.</td></tr>
+    <tr><td><code>animals/show.blade.php</code></td><td>Breadcrumb, photo (with <code>travel</code>, and the photo credit; a large rosette lands on it if adopted), the entry number and class, the name as a big heading, the record line, then town and who entered the animal. If the owner is a shelter with a profile, this reads <b>“Entered by &lt;shelter name&gt;”</b> and links to the shelter's page; otherwise it shows the person's name. Then facts table, health checklist, description, and <b>one action box</b> whose content depends on the visitor (below).</td></tr>
     <tr><td><code>animals/form.blade.php</code></td><td>The same form for creating and editing (<code>$editing = $animal->exists</code> switches title, URL, method and button). Sections: the animal, health &amp; home (checkbox tiles), photo &amp; fee; status appears only when editing. <code>enctype="multipart/form-data"</code> is needed to upload files.</td></tr>
-    <tr><td><code>auth/register.blade.php</code></td><td>Role tiles (adopter/lister or vet; <code>?as=vet</code> preselects vet), name, email, town, password twice. Shows the yellow “You need a free Tailmates account to …” notice when a guest was redirected here.</td></tr>
-    <tr><td><code>auth/login.blade.php</code></td><td>Email, password, “keep me signed in”. Only on the local site (<code>app()->environment('local')</code>) it also lists the demo accounts.</td></tr>
-    <tr><td><code>dashboard.blade.php</code></td><td>Vets first see appointment requests for their clinic with Accept/Decline. Everyone sees: requests for their animals (Approve asks for confirmation), their listings with “N waiting” badges, the requests they sent (Withdraw while pending) and their vet appointments. Each section has a helpful empty message.</td></tr>
+    <tr><td><code>auth/register.blade.php</code></td><td>“Sign up with Google” (when enabled), then the <code>role-picker</code> (adopter or lister, shelter or rescue, vet or clinic; <code>?as=…</code> preselects one), name, email, town, password twice. Shows the yellow “You need a free Tailmates account to …” notice when a guest was redirected here.</td></tr>
+    <tr><td><code>auth/login.blade.php</code></td><td>“Continue with Google” (when enabled), then email, password, “keep me signed in”. Only on the local site (<code>app()->environment('local')</code>) it also lists demo accounts, including the rescue.</td></tr>
+    <tr><td><code>auth/google-finish.blade.php</code></td><td>“One last step” for first-time Google users: their Google picture and email, the <code>role-picker</code>, their name (pre-filled from Google, can be changed) and town, and “Create my account”. There is no email or password field.</td></tr>
+    <tr><td><code>dashboard.blade.php</code></td><td>Shelter accounts first see a purple <b>shelter panel</b>: with a profile, its name, kind and town and buttons “View your page” and “Edit”; without one, “Set up your shelter page”. Vets first see appointment requests for their clinic with Accept/Decline. Everyone sees: requests for their animals (Approve asks for confirmation), their listings with “N waiting” badges, the requests they sent (Withdraw while pending) and their vet appointments. Each section has a helpful empty message.</td></tr>
     <tr><td><code>vets/index.blade.php</code></td><td>Search by service/clinic and town; one card per clinic with up to 4 services and a “View clinic &amp; book” button.</td></tr>
     <tr><td><code>vets/show.blade.php</code></td><td>Clinic details and full price table, with the booking form for signed-in users (service choice, pet, date from tomorrow, time of day, notes). The clinic's own vet sees an “Edit clinic” link instead; guests see sign-in / create-account buttons.</td></tr>
     <tr><td><code>vets/profile.blade.php</code></td><td>The vet's own editor: clinic details form, then the services table with Remove, and an “Add a service” form.</td></tr>
+    <tr><td><code>shelters/index.blade.php</code></td><td>The directory: a purple header with a search form (shelter name, town with suggestions), the number of organisations, filter buttons All / Shelters / Rescues (they keep the other search values), a grid of <code>exhibitor</code> cards with page links, an empty state, and a “Run a shelter or rescue? Join as a shelter” call to action.</td></tr>
+    <tr><td><code>shelters/show.blade.php</code></td><td>One shelter: kind, town and name in the purple header with “Waiting now” and “Rosettes won” counts; a “Visit” card (address, hours, phone, website, only the parts that are filled in); “About” (line breaks kept with <code>nl2br(e(...))</code>, which escapes first, so it stays XSS-safe); and “Their entries” as listing cards.</td></tr>
+    <tr><td><code>shelters/profile.blade.php</code></td><td>The shelter's own editor: organisation name, shelter or rescue tiles, town, phone, address, visiting hours, website and “About you”, with “Save shelter profile”, “List an animal”, and a “View public page” link once saved.</td></tr>
   </table>
 
   <h2>The action box on an animal's page</h2>
   <p>The box at the bottom of <code>animals/show.blade.php</code> picks exactly one of five states, in this order:</p>
   <table>
     <tr><th style="width:30%">Who is looking</th><th>What they see</th></tr>
-    <tr><td>The lister (<code>$isOwner</code>)</td><td>Edit and Remove buttons, and every adoption request with the adopter's message and contact details, plus Approve / Decline for pending ones.</td></tr>
+    <tr><td>The lister (<code>$isOwner</code>)</td><td>Edit and Remove buttons, and every adoption request with the adopter's message and contact details, plus “Approve and award the rosette” / Decline for pending ones.</td></tr>
     <tr><td>Someone who already asked (<code>$myRequest</code>)</td><td>Their request's status and what happens next.</td></tr>
     <tr><td>Anyone, animal not available</td><td>“Isn't taking new requests”, with a link to similar animals.</td></tr>
     <tr><td>Signed-in member (<code>@auth</code>)</td><td>The request form: message (min. 20 characters) and optional phone.</td></tr>
@@ -838,34 +1083,67 @@ $request->user()->appointments()->create($data);</pre>
 <section class="chapter">
   <h1>9 · CSS and JavaScript</h1>
   <h2 class="file"><b>vite.config.js · package.json</b><span>the front-end build</span></h2>
-  <p><b>Vite</b> is the build tool. <code>npm run build</code> takes <code>resources/css/app.css</code> and <code>resources/js/app.js</code>, bundles in Bootstrap, downloads the two fonts (Archivo Narrow and Public Sans) from Bunny Fonts so they are served from the site itself, and writes minified files with a hash in the name (like <code>app-D_YrflSx.css</code>) into <code>public/build</code>. The hash changes whenever the content changes, so browsers never use an old cached copy. The <code>@vite</code> directive in the layout reads Vite's manifest to print the right file names. <code>npm run dev</code> instead runs a dev server that reloads the page on every save.</p>
+  <p><b>Vite</b> is the build tool. <code>npm run build</code> takes <code>resources/css/app.css</code> and <code>resources/js/app.js</code>, bundles in Bootstrap, downloads the two fonts from Bunny Fonts so they are served from the site itself (<b>Bricolage Grotesque</b>, weights 600–800, for headings, names and numbers; <b>Public Sans</b>, weights 400–700, for body text), and writes minified files with a hash in the name (like <code>app-D_YrflSx.css</code>) into <code>public/build</code>. The hash changes whenever the content changes, so browsers never use an old cached copy. The <code>@vite</code> directive in the layout reads Vite's manifest to print the right file names. <code>npm run dev</code> instead runs a dev server that reloads the page on every save.</p>
   <p>Dependencies: <code>bootstrap</code> and <code>@popperjs/core</code> (used by Bootstrap's dropdowns); build tools <code>vite</code> and <code>laravel-vite-plugin</code>.</p>
 
-  <h2 class="file"><b>resources/css/app.css</b><span>Bootstrap 5 in the Tailmates style</span></h2>
-  <p>The file imports Bootstrap's compiled CSS, then re-skins it by changing Bootstrap's <b>CSS variables</b>, so no Sass compiler is needed:</p>
+  <h2 class="file"><b>resources/css/app.css</b><span>Bootstrap 5 in the “Best in Show” style</span></h2>
+  <p>The site's look is a <b>pet show where the prize is a home</b>: purple “show ring” backgrounds, white entry cards with entry numbers, numbered classes (110 Dogs, 120 Cats …), and a gold rosette on every animal that has been adopted. The file imports Bootstrap's compiled CSS, then re-skins it by changing Bootstrap's <b>CSS variables</b>, so no Sass compiler is needed:</p>
 <pre>@import 'bootstrap/dist/css/bootstrap.min.css';
 :root {
-    --tm-ink: #1c2b4a;       <span class="c">/* navy: shell and text */</span>
-    --tm-salmon: #f3b7a0;    <span class="c">/* newsprint salmon: index rail, section bands */</span>
-    --tm-signal: #c8391f;    <span class="c">/* red: the main action, errors, delete */</span>
-    --tm-go: #2f7a5b;        <span class="c">/* green: approved / yes */</span>
-    --tm-wait: #94600b;      <span class="c">/* amber: pending */</span>
+    <span class="c">/* One colour, one job. */</span>
+    --tm-plum: #2a1247;          <span class="c">/* shell bar, footer, text */</span>
+    --tm-purple: #5a1e9e;        <span class="c">/* the ring: hero, class rail, primary actions */</span>
+    --tm-on-purple: #ddd0f2;     <span class="c">/* secondary text on purple */</span>
+    --tm-lilac: #f1ebfa;         <span class="c">/* page ground */</span>
+    --tm-gold: #f2b632;          <span class="c">/* rosettes and the List a pet pill, nothing else */</span>
+    --tm-signal: #c0362c;        <span class="c">/* errors and destructive actions only */</span>
+    --tm-go: #2c7a58;            <span class="c">/* approved, accepted, yes */</span>
+    --tm-wait: #8f5d0a;          <span class="c">/* pending, reserved */</span>
+    --tm-radius: 16px;
+    --tm-ease: cubic-bezier(0.16, 1, 0.3, 1);   <span class="c">/* the one motion law: rise and settle */</span>
+    --tm-font-display: 'Bricolage Grotesque', ...;
     --bs-body-font-family: 'Public Sans', ...;
-    --bs-body-color: var(--tm-ink);
+    --bs-body-color: var(--tm-plum);
+    --bs-body-bg: var(--tm-lilac);
+    --bs-primary: #5a1e9e;
     ...
 }</pre>
-  <p>The rule is “one colour, one meaning”: red is only for the main action and for danger, green only for yes/approved, amber only for waiting. The rest of the file is split into commented sections:</p>
+  <p>These names starting with <code>--</code> are <b>tokens</b>: each colour is defined once and used everywhere by name, so changing one line recolours the whole site. The rule is “one colour, one job”: purple for the main actions, gold only for rosettes and the “List a pet” button, red only for errors and deleting, green only for yes/approved, amber only for waiting. Changing Bootstrap's own variables (<code>--bs-primary</code> and so on) makes Bootstrap's buttons, links and badges use the same colours. The rest of the file is split into commented sections:</p>
   <table>
     <tr><th style="width:26%">Section</th><th>Styles</th></tr>
-    <tr><td>Base, Type</td><td>Page background, headings, and <code>.tm-lede</code>: the bold condensed capitals that imitate a newspaper classified ad.</td></tr>
-    <tr><td>Surfaces, Icons</td><td>Salmon and navy backgrounds, the soft shadow, icon sizes (<code>icon-xs</code> … <code>icon-md</code>).</td></tr>
-    <tr><td>Buttons, Forms</td><td>Bootstrap buttons in the site's colours; form controls and focus rings; <code>.option-card</code>, the bordered tiles around a radio or checkbox.</td></tr>
-    <tr><td>Navbar, Footer</td><td>The navy bar, search box with icon, footer links.</td></tr>
-    <tr><td>Listings &amp; photos</td><td>Card titles, photo frame and its “no photo” block, status badges, the home section index and the filter rail.</td></tr>
-    <tr><td>Tables, the rest</td><td><code>.table-tm</code> for dashboards and prices, breadcrumb, pagination, alert bar, modal.</td></tr>
+    <tr><td>Base, Type</td><td>Page background; <code>.tm-heading</code> and the size classes <code>.tm-display</code>, <code>.tm-title</code>, <code>.tm-h2</code>, <code>.tm-h3</code> in Bricolage Grotesque; <code>.tm-lede</code> for names; <code>.tm-code</code> for class codes and entry numbers, with digits of equal width.</td></tr>
+    <tr><td>Surfaces, Icons</td><td><code>.bg-ring</code> (the purple background with a lighter glow), <code>.bg-plum</code>, <code>.bg-lilac</code>, the soft purple shadows, rounded white cards, icon sizes (<code>icon-xs</code> … <code>icon-lg</code>).</td></tr>
+    <tr><td>Buttons, Forms</td><td>Pill-shaped buttons; <code>.btn-gold</code> for “List a pet”; <code>.btn-google</code>, kept white and grey as Google asks; the <code>.or-rule</code> divider; form controls and focus rings; <code>.option-card</code>, the bordered tiles around a radio or checkbox.</td></tr>
+    <tr><td>Top bar, Footer</td><td>The plum bar, search box with icon, the Google avatar; footer links and headings in gold.</td></tr>
+    <tr><td>The ring (home hero)</td><td>The round search bar, the three <code>.float-card</code>s placed at slight angles, and the <code>.class-tiles</code> grid, which uses a negative top margin to overlap the hero's lower edge.</td></tr>
+    <tr><td>Entries</td><td><code>.entry</code> (the white animal card that lifts on hover; <code>.is-newest</code> turns it purple), the 4:5 photo frame and its “no photo” block, the <code>.ribbon</code> for reserved/adopted (cut with <code>clip-path</code> into a ribbon end), the <code>.rosette</code> position, and status pills.</td></tr>
+    <tr><td>Exhibitors, Class rail</td><td>The shelter cards with their letter circle and big count; the purple filter rail on the browse page.</td></tr>
+    <tr><td>Tables, the rest</td><td><code>.table-tm</code> for dashboards and prices, <code>.table-facts</code> for an animal's or shelter's details, breadcrumb, pagination, alert bar, modal.</td></tr>
+    <tr><td>Motion</td><td>Scroll reveals, the hero's entrance, the rosette landing, page-to-page view transitions, and the reduced-motion switch (below).</td></tr>
   </table>
 
-  <h2 class="file"><b>resources/js/app.js</b><span>the only JavaScript</span></h2>
+  <h3>Motion: one easing, and only when welcome</h3>
+<pre>.motion-ok [data-reveal] { opacity: 0; translate: 0 22px;
+    transition: opacity 0.7s var(--tm-ease), translate 0.9s var(--tm-ease);
+    transition-delay: calc(var(--i, 0) * 70ms); }
+.motion-ok [data-reveal].is-in { opacity: 1; translate: 0 0; }
+.motion-ok .float-card { animation: tm-arrive 1.1s var(--tm-ease) both, tm-bob 7s ease-in-out 1.1s infinite; }
+.motion-ok .is-in .rosette, ... { animation: tm-rosette 0.9s var(--tm-ease) 0.35s both; }
+
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; ... }
+    @view-transition { navigation: none; }
+}</pre>
+  <ul>
+    <li><b>One easing curve.</b> Every movement uses <code>var(--tm-ease)</code>, a curve that starts fast and settles gently, so the whole site moves in the same way.</li>
+    <li><b>Scroll reveal.</b> Elements marked <code>data-reveal</code> start slightly lower and transparent, and rise into place when <code>app.js</code> gives them the class <code>is-in</code>. <code>--i</code> is each card's position in its row, so cards in a group arrive one after another, 70 ms apart.</li>
+    <li><b>Hero and rosette.</b> The floating cards rise in and then bob gently forever; the rosette on an adopted animal “lands” with a small spin when it comes into view.</li>
+    <li><b>View transitions.</b> <code>@view-transition { navigation: auto; }</code> asks the browser to animate between two pages of the site instead of jumping. Because the photo on a card and the photo on the animal's page share the same <code>view-transition-name</code> (<code>entry-5</code>, set by <code>photo.blade.php</code>), the browser glides the photo from the card to its place on the new page. The top bar has its own name (<code>top-bar</code>), so it stays still while the rest fades. Browsers that do not support this just change page normally.</li>
+    <li><b>Reduced motion.</b> Every animation rule starts with <code>.motion-ok</code>, which the head script in the layout only adds when the visitor has not asked for reduced motion. The <code>@media (prefers-reduced-motion: reduce)</code> block is a second safety net: it switches off all animations, makes transitions instant and turns off view transitions.</li>
+  </ul>
+
+  <h2 class="file"><b>resources/js/app.js</b><span>the site's JavaScript file</span></h2>
 <pre>import * as bootstrap from 'bootstrap';
 window.bootstrap = bootstrap;                      <span class="c">// makes navbar collapse, alerts, modals work</span>
 
@@ -884,6 +1162,25 @@ modalEl?.querySelector('[data-confirm-ok]').addEventListener('click', () => {
     pendingForm.submit();                          <span class="c">// now really submit</span>
 });</pre>
   <p>Any form with a <code>data-confirm</code> attribute (remove a listing, approve an adopter, withdraw a request, remove a service) asks “Are you sure?” in a Bootstrap dialog before it is sent. One listener on the whole document handles every such form (<b>event delegation</b>), so no form needs its own script. If the dialog is missing it falls back to the browser's <code>confirm()</code>; with JavaScript off, the forms still submit normally.</p>
+<pre>if (document.documentElement.classList.contains('motion-ok') && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in');           <span class="c">// CSS lets it rise into place</span>
+            seen.unobserve(entry.target);                  <span class="c">// only once</span>
+        });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-reveal-group]').forEach((group) => {
+        [...group.children].forEach((child, i) => {
+            child.setAttribute('data-reveal', '');
+            child.style.setProperty('--i', String(i % 8)); <span class="c">// position, for the delay</span>
+        });
+    });
+    document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
+} else {
+    document.documentElement.classList.remove('motion-ok');
+}</pre>
+  <p>The second part is the <b>scroll reveal</b>. An <b>IntersectionObserver</b> tells a script when an element scrolls into view. Each child of a <code>data-reveal-group</code> (a row of cards) is marked <code>data-reveal</code> and numbered; when it enters the screen, it gets the class <code>is-in</code> and is no longer watched. This only runs if the head script set <code>motion-ok</code>; without IntersectionObserver, <code>motion-ok</code> is removed so nothing stays hidden.</p>
 </section>
 
 <!-- ============ 10 TESTS ============ -->
@@ -913,13 +1210,39 @@ modalEl?.querySelector('[data-confirm-ok]').addEventListener('click', () => {
   <p>The helper <code>makeAnimal()</code> creates a category, an owner (with <code>User::factory()</code>) and an animal. <code>Category::forceCreate</code> skips the fillable list, which is fine in a test.</p>
   <h2 class="file"><b>tests/Feature/ExampleTest.php · tests/Unit/ExampleTest.php</b></h2>
   <p>Laravel's examples: the home page returns status 200, and a trivial unit test. The feature example uses <code>RefreshDatabase</code> too, because the home page reads categories and animals.</p>
-  <div class="callout ok"><p><b>Result:</b> all 8 tests pass (21 assertions).</p></div>
+
+  <h2 class="file"><b>tests/Feature/GoogleSignInTest.php</b><span>Sign in with Google, with Google faked</span></h2>
+  <p>A test cannot really sign in to Google, so it replaces Socialite with a <b>fake</b> that returns a made-up profile. <code>setUp()</code> sets test values for the Google keys, so <code>enabled()</code> is true.</p>
+<pre>$google = (new GoogleUser)->map(['id' => $id, 'name' => 'Sam Rivera', 'email' => $email, ...]);
+Socialite::shouldReceive('driver->user')->andReturn($google);   <span class="c">// "when the code asks Google, answer this"</span></pre>
+  <table>
+    <tr><th style="width:46%">Test</th><th>What it proves</th></tr>
+    <tr><td><code>the_button_sends_visitors_to_google</code></td><td><code>/auth/google</code> redirects to <code>accounts.google.com</code>.</td></tr>
+    <tr><td><code>without_keys_google_sign_in_explains_instead_of_failing</code></td><td>With no client ID, the visitor is sent back to sign in with an error message.</td></tr>
+    <tr><td><code>first_time_visitor_chooses_a_role_before_the_account_exists</code></td><td>No account until the role is chosen; then it has the Google id, no password, a verified email, and goes to shelter set-up.</td></tr>
+    <tr><td><code>returning_google_user_is_signed_in_straight_away</code></td><td>A user with that <code>google_id</code> is signed in and sent to the dashboard.</td></tr>
+    <tr><td><code>google_links_to_an_existing_email_account</code></td><td>A user who joined with the same email is signed in, and their <code>google_id</code> is now saved.</td></tr>
+    <tr><td><code>after_google_sign_up_the_guest_returns_to_the_page_they_wanted</code></td><td>A guest stopped at “List a pet” who joins with Google ends up back at <code>/animals/create</code>.</td></tr>
+    <tr><td><code>the_finish_step_cannot_be_used_without_a_google_profile</code></td><td>Posting the finish form without a pending Google profile redirects to register and creates nobody.</td></tr>
+    <tr><td><code>a_google_account_cannot_be_used_with_the_password_form</code></td><td>A Google-only user (no password) cannot sign in through the email and password form.</td></tr>
+  </table>
+
+  <h2 class="file"><b>tests/Feature/ShelterTest.php</b><span>shelters and rescues</span></h2>
+  <p>The helper <code>shelter()</code> creates a shelter account with a rescue profile and one available dog.</p>
+  <table>
+    <tr><th style="width:46%">Test</th><th>What it proves</th></tr>
+    <tr><td><code>anyone_can_join_as_a_shelter</code></td><td>Registering with role “shelter” creates a shelter account and goes to the shelter page editor.</td></tr>
+    <tr><td><code>directory_and_profile_show_the_shelter_and_its_animals</code></td><td>The directory lists the shelter; its page shows the “about” text and its animal.</td></tr>
+    <tr><td><code>a_shelter_edits_its_own_profile</code></td><td>Saving the profile form stores the new website.</td></tr>
+    <tr><td><code>only_shelter_accounts_have_a_shelter_profile</code></td><td>A normal member gets 403 for both opening and saving the shelter editor.</td></tr>
+  </table>
+  <div class="callout ok"><p><b>Result:</b> all 20 tests pass (73 assertions): 6 in GuestAccessTest, 8 in GoogleSignInTest, 4 in ShelterTest and the 2 examples.</p></div>
 </section>
 
 <!-- ============ 11 WALKTHROUGHS ============ -->
 <section class="chapter">
   <h1>11 · Walkthroughs</h1>
-  <p>These follow four real actions through every file involved.</p>
+  <p>These follow six real actions through every file involved.</p>
 
   <h2>A. A guest tries to adopt Biscuit</h2>
   <ol class="steps">
@@ -956,17 +1279,43 @@ modalEl?.querySelector('[data-confirm-ok]').addEventListener('click', () => {
     <li>The vet sees it on their dashboard (<code>clinicAppointments</code>) and accepts or declines via <b>AppointmentController@update</b>; the member sees the new status on theirs.</li>
   </ol>
 
+  <h2>E. Signing up with Google</h2>
+  <ol class="steps">
+    <li>Sam opens <code>/register</code>. <b>components/google-button.blade.php</b> checks <code>GoogleController::enabled()</code>; the keys from <b>config/services.php</b> are set, so “Sign up with Google” appears above the form.</li>
+    <li>The button links to <code>/auth/google</code> (<code>guest</code> group) → <b>GoogleController@redirect</b> → Socialite sends the browser to Google's sign-in screen with the site's client ID.</li>
+    <li>Sam picks a Google account. Google sends the browser back to <code>/auth/google/callback</code> → <b>callback()</b>. Socialite asks Google for the profile: id, name, email, picture.</li>
+    <li>No user has that <code>google_id</code> or email, so nothing is created yet. The profile is put in the session under <code>google_signup</code> and Sam is redirected to <code>/join/google</code>.</li>
+    <li><b>finish()</b> shows <b>auth/google-finish.blade.php</b>: Sam's picture and email, the <b>role-picker</b>, the name from Google and an empty town field.</li>
+    <li>Sam chooses “Adopter or lister”, types a town and submits → <code>POST /join/google</code> → <b>store()</b> validates name, town and role, checks the email is still free, then creates the <b>User</b> with the email from the session, no password, and <code>google_id</code>, <code>avatar</code> and <code>email_verified_at</code> set with <code>forceFill</code>. The session entry is removed.</li>
+    <li><b>signIn()</b> logs Sam in (remembered), regenerates the session and redirects with <code>intended()</code>: back to the page Sam wanted, otherwise <code>RegisterController::firstPage()</code> (the animals page for a member). The top bar now shows Sam's Google picture.</li>
+    <li>Next time, <b>callback()</b> finds Sam by <code>google_id</code> and signs them in straight away, without the extra step.</li>
+  </ol>
+
+  <h2>F. A shelter joins</h2>
+  <ol class="steps">
+    <li>On the home page or in the footer, “Join as a shelter” links to <code>/register?as=shelter</code>. <b>RegisterController@create</b> checks that “shelter” is a key of <code>User::ROLES</code> and passes it to the view, so the <b>role-picker</b> has “Shelter or rescue” selected.</li>
+    <li>The form is submitted → <b>RegisterController@store</b> validates (the role must be in <code>User::ROLES</code>) and creates the user with role <code>shelter</code>. <b>firstPage()</b> sends them to <code>/shelter-profile</code>, with a welcome message telling them to set up their profile. (Joining with Google and choosing “Shelter or rescue” ends at the same place.)</li>
+    <li><b>ShelterProfileController@edit</b> checks <code>isShelter()</code> (otherwise 403) and shows <b>shelters/profile.blade.php</b>, pre-filled with the account's name and town.</li>
+    <li>They fill in kind, address, hours, website and about → <code>PUT /shelter-profile</code> → <b>update()</b> validates and saves through <code>$user->shelterProfile()->updateOrCreate([], $data)</code>, so a row in <b>shelter_profiles</b> is created with their <code>user_id</code>.</li>
+    <li>The shelter now appears in <code>/shelters</code> (<b>ShelterController@index</b>, an <b>exhibitor</b> card) and has its own page at <code>/shelters/{id}</code> (<b>show()</b>). The dashboard shows the shelter panel with “View your page”.</li>
+    <li>They list animals exactly like any member (walkthrough B). Because the animals belong to the shelter's user account, <code>ShelterProfile::animals()</code> finds them by <code>user_id</code>: they appear under “Their entries”, are counted in the directory, and each animal's page says “Entered by &lt;shelter name&gt;” with a link back.</li>
+  </ol>
+
   <h2>Who may do what: a summary</h2>
   <table>
     <tr><th style="width:34%">Action</th><th style="width:16%">Guest</th><th style="width:16%">Member</th><th>Enforced by</th></tr>
-    <tr><td>Browse animals and vets</td><td>Yes</td><td>Yes</td><td>Public routes</td></tr>
+    <tr><td>Browse animals, shelters and vets</td><td>Yes</td><td>Yes</td><td>Public routes</td></tr>
+    <tr><td>Sign in or join with Google</td><td>Yes</td><td>No (already signed in)</td><td><code>guest</code> middleware; <code>enabled()</code> hides it without keys</td></tr>
     <tr><td>List a pet</td><td><b>No → register</b></td><td>Yes</td><td><code>auth</code> middleware, <code>redirectGuestsTo</code>, <code>user_id</code> foreign key</td></tr>
     <tr><td>Ask to adopt</td><td><b>No → register</b></td><td>Yes, not own animal, once</td><td><code>auth</code>, controller checks, unique index, foreign key</td></tr>
     <tr><td>Edit / remove a listing</td><td>No</td><td>Own only</td><td><code>authorizeOwner()</code> (403)</td></tr>
     <tr><td>Approve / decline a request</td><td>No</td><td>Lister only</td><td><code>abort_unless</code> in update()</td></tr>
     <tr><td>Book a vet</td><td><b>No → register</b></td><td>Yes, not own clinic</td><td><code>auth</code>, controller checks</td></tr>
     <tr><td>Manage a clinic</td><td>No</td><td>Vet accounts only</td><td><code>isVet()</code> check (403)</td></tr>
+    <tr><td>Manage a shelter page</td><td>No</td><td>Shelter accounts only, own page</td><td><code>isShelter()</code> check (403), <code>updateOrCreate</code> through own account</td></tr>
+    <tr><td>Set a Google id on an account</td><td>No</td><td>No</td><td>Not fillable; only <code>GoogleController</code> sets it with <code>forceFill</code></td></tr>
   </table>
+  <p class="small muted">“Member” here means any signed-in account: adopters and listers, shelters and vets can all list pets and ask to adopt.</p>
 </section>
 
 <!-- ============ GLOSSARY ============ -->
@@ -978,24 +1327,34 @@ modalEl?.querySelector('[data-confirm-ok]').addEventListener('click', () => {
     <tr><td>Authentication</td><td>Checking <em>who</em> someone is (sign in). Laravel's <code>Auth</code> and the session.</td></tr>
     <tr><td>Authorisation</td><td>Checking what a signed-in person may do (for example, only the lister may edit). Done with <code>abort_unless</code>.</td></tr>
     <tr><td>Blade</td><td>Laravel's template language (<code>.blade.php</code>).</td></tr>
+    <tr><td>Callback URL</td><td>The address Google sends a visitor back to after they sign in there: <code>/auth/google/callback</code>. It must also be registered with Google.</td></tr>
     <tr><td>Cast</td><td>Automatic conversion of a column to a PHP type, or hashing for passwords.</td></tr>
     <tr><td>Composer</td><td>PHP's package manager; installs Laravel into <code>vendor/</code>.</td></tr>
     <tr><td>CSRF</td><td>Cross-site request forgery: another site making your browser submit a form. Blocked by the <code>@csrf</code> token.</td></tr>
     <tr><td>Eager loading</td><td><code>with('category')</code>: loading related rows in one extra query rather than one per row.</td></tr>
     <tr><td>Eloquent</td><td>Laravel's ORM: database tables as PHP classes.</td></tr>
+    <tr><td>Fake (in tests)</td><td>A stand-in that replaces a real service during a test. <code>Socialite::shouldReceive(...)</code> makes Socialite return a made-up Google profile, so the tests never contact Google.</td></tr>
     <tr><td>Flash data</td><td>A session value that lasts for one request only, used for “Listing updated.” messages and the sign-up notice.</td></tr>
+    <tr><td>forceFill</td><td>Sets model columns even if they are not in <code>#[Fillable]</code>. Used only in server code that decides the values itself, such as saving a Google id.</td></tr>
     <tr><td>Foreign key</td><td>A column that must point at an existing row in another table, checked by the database itself.</td></tr>
     <tr><td>Intended URL</td><td>The page someone wanted before being asked to sign in or register; <code>redirect()->intended()</code> goes back there.</td></tr>
+    <tr><td>IntersectionObserver</td><td>A browser feature that tells JavaScript when an element enters the screen. <code>app.js</code> uses it for the scroll reveal.</td></tr>
     <tr><td>Mass assignment</td><td>Filling many columns at once from form data; limited by <code>#[Fillable]</code>.</td></tr>
     <tr><td>Middleware</td><td>A check that runs before the controller: <code>auth</code> (must be signed in), <code>guest</code> (must not be), <code>web</code> (session, cookies, CSRF).</td></tr>
     <tr><td>Migration</td><td>A versioned PHP file that creates or changes database tables.</td></tr>
+    <tr><td>OAuth</td><td>The standard behind “Sign in with Google”: the visitor signs in at Google, and Google tells the site who they are. The site never sees their Google password. It needs a client ID and secret from Google.</td></tr>
+    <tr><td>prefers-reduced-motion</td><td>A setting in the visitor's operating system asking for less animation. CSS can read it with <code>@media</code> and JavaScript with <code>matchMedia</code>; Tailmates turns its motion off when it is set.</td></tr>
+    <tr><td>Role</td><td>The account type in <code>users.role</code>: <code>member</code>, <code>shelter</code> or <code>vet</code> (see <code>User::ROLES</code>).</td></tr>
     <tr><td>Route model binding</td><td>Laravel turning <code>{animal}</code> in a URL into an <code>Animal</code> object, or a 404.</td></tr>
     <tr><td>Sail</td><td>Laravel's Docker setup: runs PHP and MySQL in containers.</td></tr>
     <tr><td>Scope</td><td>A reusable query condition on a model, such as <code>Animal::available()</code>.</td></tr>
     <tr><td>Seeder</td><td>A class that fills the database with starting or demo data.</td></tr>
     <tr><td>Session</td><td>Data remembered between requests for one visitor (who is signed in, flash messages), linked by a cookie.</td></tr>
+    <tr><td>Socialite</td><td>Laravel's official package for signing in with other services (Google here). It builds the redirect to Google and reads the profile when the visitor comes back.</td></tr>
+    <tr><td>Token (design)</td><td>A named CSS variable such as <code>--tm-purple</code> or <code>--tm-ease</code>, defined once in <code>app.css</code> and used everywhere.</td></tr>
     <tr><td>Transaction</td><td>A group of database changes that succeed or fail together.</td></tr>
     <tr><td>Validation</td><td>Checking input against rules before using it; failures send the user back with messages.</td></tr>
+    <tr><td>View transition</td><td>A browser feature that animates from one page to the next. Elements with the same <code>view-transition-name</code> on both pages (an animal's photo) move smoothly between them.</td></tr>
     <tr><td>Vite</td><td>The tool that builds the CSS and JavaScript files.</td></tr>
     <tr><td>XSS</td><td>Cross-site scripting: injecting script into a page. Blocked by Blade's <code>{{ }}</code> escaping.</td></tr>
   </table>

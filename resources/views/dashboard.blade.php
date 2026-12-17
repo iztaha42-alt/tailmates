@@ -27,7 +27,7 @@
                 @else
                     <h2 id="shelter-h" class="tm-heading tm-h3 text-white mb-1">Set up your shelter page</h2>
                     <p class="text-on-purple mb-3">Add your address, visiting hours and a few words about you, so you show in Shelters &amp; rescues.</p>
-                    <div><a href="{{ route('shelter-profile.edit') }}" class="btn btn-gold">Set up shelter page</a></div>
+                    <div><a href="{{ route('shelter-profile.edit') }}" class="btn btn-light">Set up shelter page</a></div>
                 @endif
             </section>
         @endif

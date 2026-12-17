@@ -38,6 +38,24 @@
         ],
         "createdAt": "2026-12-17T14:33:09.124Z",
         "reason": "Claude: monospace for code snippets in the printed code guide (same exception as the project report); DESIGN.md governs the website, which shows no code"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "archivo narrow",
+        "files": [
+          "docs/report-source/report.html"
+        ],
+        "createdAt": "2026-12-17T15:22:39.461Z",
+        "reason": "Claude: printed PDFs keep their own print type; DESIGN.md governs the website"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "archivo narrow",
+        "files": [
+          "docs/code-guide-source/code-guide.html"
+        ],
+        "createdAt": "2026-12-17T15:22:39.790Z",
+        "reason": "Claude: printed PDFs keep their own print type; DESIGN.md governs the website"
       }
     ]
   }

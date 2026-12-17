@@ -1,291 +1,258 @@
 ---
 name: Tailmates
-description: The local paper's Pets & Animals classifieds, rebuilt as a working adoption and vet marketplace.
+description: A pet show where the prize is a home. Adoption and vet marketplace on Laravel, Blade and a re-skinned Bootstrap 5.
 colors:
-  ink: "#1c2b4a"
-  ink-hover: "#2a3d63"
-  ink-soft: "#46536f"
-  salmon: "#f3b7a0"
-  salmon-deep: "#e89c81"
-  paper: "#f7f5f0"
-  rule: "#ddd8cc"
+  plum: "#2a1247"
+  plum-soft: "#5b4f6e"
+  purple: "#5a1e9e"
+  purple-deep: "#45147d"
+  purple-bright: "#7434c4"
+  on-purple: "#ddd0f2"
+  lilac: "#f1ebfa"
+  lilac-deep: "#e4d8f6"
+  rule: "#ddd2ee"
   white: "#ffffff"
-  signal: "#c8391f"
-  signal-deep: "#a92e18"
-  signal-tint: "#fbe4dd"
-  go: "#2f7a5b"
-  go-deep: "#1d5540"
-  go-tint: "#e3f0ea"
-  wait: "#94600b"
-  wait-tint: "#f6ead2"
+  gold: "#f2b632"
+  gold-deep: "#d9961a"
+  signal: "#c0362c"
+  signal-deep: "#9d2a22"
+  go: "#2c7a58"
+  wait: "#8f5d0a"
 typography:
   display:
-    fontFamily: "Archivo Narrow, Arial Narrow, ui-sans-serif, sans-serif"
-    fontSize: "clamp(2.5rem, 6vw, 4.75rem)"
-    fontWeight: 700
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.6rem, 5.6vw, 5.25rem)"
+    fontWeight: 800
     lineHeight: 0.95
-    letterSpacing: "-0.01em"
+    letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Archivo Narrow, Arial Narrow, ui-sans-serif, sans-serif"
-    fontSize: "1.875rem"
-    fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: "-0.01em"
-  lede-large:
-    fontFamily: "Archivo Narrow, Arial Narrow, ui-sans-serif, sans-serif"
-    fontSize: "clamp(1.9rem, 3.4vw, 3rem)"
-    fontWeight: 700
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(2.1rem, 4vw, 3rem)"
+    fontWeight: 800
     lineHeight: 1.02
-    letterSpacing: "0.005em"
-  lede:
-    fontFamily: "Archivo Narrow, Arial Narrow, ui-sans-serif, sans-serif"
-    fontSize: "17px"
-    fontWeight: 700
-    lineHeight: 1.12
-    letterSpacing: "0.005em"
-  lede-small:
-    fontFamily: "Archivo Narrow, Arial Narrow, ui-sans-serif, sans-serif"
-    fontSize: "15px"
-    fontWeight: 700
-    lineHeight: 1.12
-    letterSpacing: "0.005em"
-  code-num:
-    fontFamily: "Archivo Narrow, Arial Narrow, ui-sans-serif, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
-    fontFeature: "tnum"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.5
+    lineHeight: 1.55
     fontFeature: "tnum"
-  body-long:
-    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "17px"
-    fontWeight: 400
-    lineHeight: 1.625
   label:
     fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 600
+    fontSize: "0.8125rem"
+    fontWeight: 700
     lineHeight: 1.4
+  code:
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 700
+    letterSpacing: "0em"
+    fontFeature: "tnum"
 rounded:
-  sm: "2px"
-  DEFAULT: "4px"
-  md: "6px"
-  full: "9999px"
+  sm: "6px"
+  input: "10px"
+  photo: "12px"
+  card: "16px"
+  float: "18px"
+  pill: "999px"
 spacing:
-  gutter: "20px"
-  gutter-lg: "40px"
-  grid-x: "20px"
-  grid-y: "36px"
-  section: "56px"
-  rail: "280px"
-  bar: "72px"
-  container: "1440px"
+  card-inset: "10px"
+  tile: "18px"
+  exhibitor: "24px"
+  gutter-mobile: "20px"
+  gutter-desktop: "48px"
 components:
   button-primary:
-    backgroundColor: "{colors.signal}"
+    backgroundColor: "{colors.purple}"
     textColor: "{colors.white}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "10px 16px"
+    rounded: "{rounded.pill}"
+    padding: "10px 18px"
   button-primary-hover:
-    backgroundColor: "{colors.signal-deep}"
-  button-ink:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.white}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "10px 16px"
-  button-ink-hover:
-    backgroundColor: "{colors.ink-hover}"
-  button-quiet:
+    backgroundColor: "{colors.purple-deep}"
+  button-gold:
+    backgroundColor: "{colors.gold}"
+    textColor: "{colors.plum}"
+    rounded: "{rounded.pill}"
+    padding: "10px 18px"
+  button-outline:
     backgroundColor: "{colors.white}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "10px 16px"
+    textColor: "{colors.plum}"
+    rounded: "{rounded.pill}"
+    padding: "10px 18px"
   input:
     backgroundColor: "{colors.white}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "10px 12px"
-  status-positive:
-    backgroundColor: "{colors.go-tint}"
-    textColor: "{colors.go-deep}"
-    rounded: "{rounded.DEFAULT}"
-    padding: "2px 8px"
-  status-pending:
-    backgroundColor: "{colors.wait-tint}"
-    textColor: "{colors.wait}"
-    rounded: "{rounded.DEFAULT}"
-    padding: "2px 8px"
-  index-rail:
-    backgroundColor: "{colors.salmon}"
-    textColor: "{colors.ink}"
-    width: "{spacing.rail}"
-  index-rail-current:
-    backgroundColor: "{colors.salmon-deep}"
-    textColor: "{colors.ink}"
-  shell-bar:
-    backgroundColor: "{colors.ink}"
+    textColor: "{colors.plum}"
+    rounded: "{rounded.input}"
+    padding: "11px 14px"
+  entry-card:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.plum}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-inset}"
+  entry-card-newest:
+    backgroundColor: "{colors.purple}"
     textColor: "{colors.white}"
-    height: "{spacing.bar}"
-  page-current:
-    backgroundColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-inset}"
+  top-bar:
+    backgroundColor: "{colors.plum}"
     textColor: "{colors.white}"
-    rounded: "{rounded.sm}"
-    size: "40px"
+    height: "72px"
+  class-rail:
+    backgroundColor: "{colors.purple}"
+    textColor: "{colors.white}"
+    width: "290px"
 ---
 
 # Design System: Tailmates
 
 ## Overview
 
-**Creative North Star: "The Pets & Animals Classifieds"**
+**Creative North Star: "Best in Show"**
 
-Tailmates reads like the local paper's classified section rebuilt as a working marketplace. A navy ink shell bar frames every page; salmon newsprint carries the section index and section fronts; the warm off-white page is where the listings sit. Every animal is announced by a classified lede: bold condensed run-in caps that pack the facts an adopter scans for ("BISCUIT — BEAGLE, M, 2 YRS. NEUTERED, VACCINATED."), followed by a quiet tabular fact row. Categories carry classification numbers (100 All animals, 110 Dogs, 120 Cats ... 160 Reptiles), and vets live in their own classified section rather than a separate product.
+Tailmates is run as a pet show where the prize is a home. Every animal is an entry with a typed number ("Entry 007") in a numbered show class (110 Dogs, 120 Cats, up to 160). The ring is a deep rosette-purple field; entries are white cards lifted off a lilac ground; the shell bar and footer are aubergine, the show programme's front and back covers. When an animal is adopted its entry wears a gold rosette, and that landing is the one decisive moment the whole system is built to stage.
 
-The density is that of a well-set paper: tight condensed headings, ruled rows, tabular figures, and photographs held to one plate ratio so the grid reads as a page, not a feed. Colour is semantic before it is decorative: each hue means one thing sitewide, and nothing borrows another's meaning.
-
-The world refuses the pastel paw-print card grid with an orange "Adopt don't shop" hero.
+Density is a marketplace's: grids of 2 to 4 entry cards, a purple class rail with codes, counts and filters, plain forms. Spectacle is reserved for the home ring (floating entries, overlapping class tiles); inner pages are working rooms and stay restrained. Bootstrap 5 is imported compiled and re-skinned through its CSS variables, so stock Bootstrap markup inherits the world.
 
 **Key Characteristics:**
-- Navy ink shell bar and footer; salmon index rail and section bands; warm paper ground.
-- Classified ledes in Archivo Narrow 700 caps; UI and body in Public Sans; figures always tabular.
-- Numbered category codes set in condensed semibold numerals.
-- Photos at one fixed 4:5 ratio everywhere.
-- Heavy 3px ink rules open sections; 1px hairlines separate rows.
-- One colour, one meaning: red acts, green confirms, amber waits, salmon classifies, ink selects.
+- Purple fields, lilac ground, white entries, aubergine shell.
+- One coded index: class codes and entry numbers, set in the display face with tabular figures.
+- Status is written, not tinted: a ribbon across the photo.
+- Gold is the prize. It fills only rosettes and the "List a pet" pill.
+- One motion law, rise and settle, used everywhere and switched off under reduced motion.
 
 ## Colors
 
-A newsprint palette: navy ink on warm paper, salmon classified stock, and three signal hues that each carry exactly one meaning.
+Each colour has one job. Purple acts, aubergine frames, lilac grounds, gold rewards, and status colours speak only for status.
 
 ### Primary
-- **Classified Red** (signal): the primary action on a page ("List a pet", "Send adoption request", "Publish listing", "Sign in"), plus error text, invalid-field borders, the error banner and destructive actions ("Remove"). Shipped darker than the direction's #E0452B so white button text clears 5:1.
-- **Pressed Red** (signal-deep): hover on the primary button; text on the error banner.
-- **Red Wash** (signal-tint): the error banner ground only.
+- **Rosette Purple** (`purple`): the ring. Hero and section bands (`bg-ring`, a radial from Bright Ring Purple at 80% 30% through Rosette Purple to Pressed Purple), the class rail, primary buttons, links, entry numbers, focus outlines on light grounds, the newest entry's card.
+- **Pressed Purple** (`purple-deep`): hover and pressed purple; the dark edge of the ring gradient.
+- **Bright Ring Purple** (`purple-bright`): only the lit centre of the ring gradient.
+- **Ring Mist** (`on-purple`): secondary text on purple (rail codes, the newest entry's record line).
 
 ### Secondary
-- **Classified Salmon** (salmon): the newsprint stock. The category index rail, the home section front, the no-photo plate, and text selection.
-- **Deep Salmon** (salmon-deep): the current category in the index rail, and the underline on salmon-adjacent links.
+- **Ribbon Gold** (`gold`, `gold-deep` for the rosette's shadow side and pressed pill): the prize. As a fill it appears on the rosette and the "List a pet" pill and nowhere else. On dark grounds it is also the lit state: nav hover/active text, focus outlines on purple and aubergine, the small group headings in the rail and footer, the newest entry's number, checked rail filters, and `::selection`.
 
-### Tertiary
-- **Approved Green** (go): positive status only (adopted badge on a photo, a "yes" tick in the health record). Never a button.
-- **Deep Green** (go-deep) and **Green Wash** (go-tint): text and ground of positive status chips and the success banner.
-- **Pending Amber** (wait) and **Amber Wash** (wait-tint): pending and reserved status only.
+### Tertiary (status only)
+- **Signal Red** (`signal`, `signal-deep`): errors, invalid fields, the error band, destructive actions. Never decoration.
+- **Go Green** (`go`): adopted, approved, accepted. The adopted ribbon, success band, success pills.
+- **Wait Amber** (`wait`): pending and reserved. The reserved ribbon and pending pills.
 
 ### Neutral
-- **Newsprint Navy** (ink): shell bar, footer, all primary text, 3px section rules, secondary buttons, focus outlines, caret, checked controls, the current pagination page.
-- **Lifted Navy** (ink-hover): hover on ink buttons.
-- **Faded Ink** (ink-soft): secondary text, placeholders, fact-row text, table headers, category codes in headings.
-- **Warm Paper** (paper): the page ground; hover ground inside white menus; checked-choice ground.
-- **Hairline Stone** (rule): 1px row dividers on paper.
-- **White** (white): inputs, raised panels, choice cards, text on ink and red.
+- **Aubergine** (`plum`): top bar, footer, `html` background, body and heading text, the Shelters & rescues tile.
+- **Faded Aubergine** (`plum-soft`): secondary text on light grounds (record lines, meta, form help).
+- **Lilac** (`lilac`): the page ground. Never cream, never grey.
+- **Deep Lilac** (`lilac-deep`): hover and selected grounds on lilac, empty photo wells.
+- **Lilac Rule** (`rule`): hairlines, table rules, modal dividers.
+- **White** (`white`): entry cards, tiles, inputs, the ring's search pill.
 
 ### Named Rules
-**The One Colour, One Meaning Rule.** Red is the primary action, errors and destructive actions. Green is positive status. Amber is pending. Salmon is the classified stock. No hue doubles for another role, and category colours never stand in for status.
+**The One Job Rule.** A colour is used for its job and no other. If a new element needs a colour, find the job it shares; do not borrow purple for status or green for decoration.
 
-**The Red Never Selects Rule.** Selection, hover and focus are never red. Current state is a Deep Salmon fill (index rail) or an ink fill (pagination); checked choices take an ink border; focus is a 3px ink outline.
+**The Gold Is the Prize Rule.** Gold fills only a rosette or the "List a pet" pill. A second gold-filled thing on a screen cheapens the rosette.
 
-**The No Green Buttons Rule.** Positive actions such as "Approve" and "Accept" are ink buttons. Green appears only after the fact, as status.
+**The Status Is Not Brand Rule.** Red, green and amber appear only when they carry a state, and always with words (ribbon text, pill text, band text).
 
 ## Typography
 
-**Display Font:** Archivo Narrow (with Arial Narrow, sans-serif), weights 500/600/700, self-hosted
-**Body Font:** Public Sans (with ui-sans-serif, system-ui), weights 400 to 700, self-hosted
+**Display Font:** Bricolage Grotesque 600/700/800 (with ui-sans-serif, system-ui)
+**Body Font:** Public Sans 400/500/600/700 (with ui-sans-serif, system-ui)
 
-**Character:** a condensed newspaper grotesque for everything that announces (ledes, headings, numbers) against a plain civic sans for everything you operate. Tabular figures are switched on for the whole body.
+Both are loaded through `vite.config.js` with the Laravel fonts plugin (`bunny()`); do not add a CDN link.
+
+**Character:** Bricolage at 800 is the show announcer, loud and slightly quirky in tight negative tracking; Public Sans is the clerk, plain and legible at 15px. Body numerals are tabular site-wide.
 
 ### Hierarchy
-- **Display** (700, clamp 2.5rem to 4.75rem, 0.95): the home section-front heading only.
-- **Headline** (700, 1.875rem / 1.5rem, 1.05, -0.01em): page and section headings ("Browse by section", "Just listed", "Services & prices"); results heading at clamp 1.9rem to 2.4rem.
-- **Lede, large** (700 caps, clamp 1.9rem to 3rem, 1.02): the animal detail H1, which is the listing's full lede.
-- **Lede** (700 caps, 17px, 1.12, 0.005em): the per-listing classified lede; at 20px to 24px for vet rows and section links.
-- **Lede, small** (700 caps, 15px): rail headings and filter legends ("Pets & animals", "Size", "Town"), sub-section heads.
-- **Code numerals** (600 condensed, tabular): category codes (13px in the rail, 18px beside section names) and pagination digits.
-- **Body** (400, 15px, tabular): UI text, table cells, fact rows (14px).
-- **Body, long** (400, 17px, 1.625, max 68ch): animal descriptions.
-- **Label** (600, 14px): form labels; hints 14px Faded Ink; status chips 13px semibold.
+- **Display** (800, clamp(2.6rem, 5.6vw, 5.25rem), 0.95): the home ring headline and an animal's name on its page.
+- **Headline** (800, clamp(2.1rem, 4vw, 3rem), 1.02): page titles. Section heads step down to clamp(1.75rem, 2.6vw, 2.25rem).
+- **Title** (800, 1.375rem, 1.1): entry names on cards, class tile names, float card names (1.25rem). Exhibitor names use the 700 lede style.
+- **Body** (400, 0.9375rem, 1.55): all UI and prose; prose capped at 68ch with 1.65 line height.
+- **Label** (700, 0.8125–0.875rem): form labels, entry numbers, rail and footer group heads, status pills. Sentence case; no uppercase tracking.
+- **Code** (Bricolage 700, tabular): class codes and entry numbers only.
 
 ### Named Rules
-**The Classified Lede Rule.** An animal is introduced by its lede, never by a bare name: name, em dash, breed, sex, age, then health facts, in condensed bold caps ending with a full stop.
+**The One Coded Index Rule.** Class codes 110–160 and "Entry 00N" numbers are the only codes in the system. Do not invent order numbers, SKU-style tags or numbered section kickers.
 
-**The Tabular Figures Rule.** Counts, fees, ages, codes and prices are set in tabular figures so columns of facts align.
+**The Every Animal Is an Entry Rule.** Wherever an animal appears as a card or a float, it carries its "Entry 00N" number and, on cards, its class code and name.
 
 ## Layout
 
-A 1440px container with 20px gutters (40px from 1024px). The browse page is a two-column classified page: a 280px salmon index rail running the full height of the viewport beside a results column. Listings sit in a grid of 2 columns on phones, 3 from 768px and 4 from 1280px, with 20px column gaps and 36px row gaps. The detail page splits 5:7 with the photo sticky on desktop. Vet profiles pair a services table with a sticky booking panel. Page sections are spaced 56px vertically. The shell bar is 72px tall.
+Content sits in `tm-wrap`: max 1440px, 20px side gutters, 48px from 992px. Entry grids run 1 / 2 / 3 / 4 columns (sm / md / xl on browse; sm / lg on home) with 24px gaps. Browse is a two-column room: a 290px purple class rail fixed to the full viewport height under the 72px bar on desktop, collapsing to a toggle above the grid on mobile. The home ring carries 120px of bottom padding so the seven class tiles (2 / 4 / 7 columns) can overlap its lower edge by 88px. Photos keep one fixed 4:5 ratio everywhere.
 
-On phones the index rail collapses into a "Sections & filters" disclosure, header search moves into the menu, and "List a pet" stays visible in the bar as a small red button. The rail opens automatically at 1024px and wider.
+**The Newest Leads Rule.** The first entry on a list sorted newest-first (home "Just entered", browse page 1 under the default sort) renders in full purple. Only one per list, and only when it truly is the newest.
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from the ground changes between ink, salmon, paper and white, and from ruled lines rather than shadow. One soft navy-tinted shadow family lifts the few floating panels: the mobile menu, the home search card, the vet booking panel, and the add-service form.
+Depth is a soft, purple-tinted lift: white things rise off lilac, and floats rise off purple. No hard offset shadows, no grey shadows, no borders on cards.
 
 ### Shadow Vocabulary
-- **Lifted panel** (`box-shadow: 0 10px 30px -14px rgba(28,43,74,.35)`): white panels that hold a form above the page. The menu dropdown uses the slightly heavier `0 12px 32px -8px` of the same tint.
-
-### Named Rules
-**The Rules, Not Cards Rule.** Listings, vet rows, request rows and table rows are separated by rules on the page ground, not boxed in cards. Shadow is reserved for a panel that holds a form or menu.
+- **Lift** (`0 18px 40px -20px rgba(42, 18, 71, 0.45)`): every card, entry, tile, exhibitor and modal at rest.
+- **Lift Hover** (`0 26px 50px -22px rgba(42, 18, 71, 0.55)`): the same surfaces on hover, paired with a 4–6px rise.
+- **Float** (`0 30px 60px -24px rgba(20, 0, 50, 0.65)`): things sitting on the purple ring (float cards, the search pill).
+- **Rosette drop** (`drop-shadow(0 8px 10px rgba(42, 18, 71, 0.35))`): the rosette only.
 
 ## Shapes
 
-Gently softened corners: 6px on buttons, inputs, photos and panels; 4px on status chips; 2px on pagination squares; round only for the health-record tick dots. Sections open with a heavy 3px ink top rule (section headings, the request block, pagination, empty states, section links on home); rows divide with 1px Hairline Stone on paper or 15% ink on salmon. Photos are clipped to a fixed 4:5 plate.
+Gently rounded cards (16px) hold slightly tighter photos (12px) inset by 10px, so each entry reads as a mounted print. Everything clickable that is not a card is a pill (999px): buttons, search fields, rail items, pagination, status pills. Inputs are 10px; option tiles 12px; thumbnails 8px. The two non-rectangular forms are the ribbon (a flag with a notched tail, clipped by polygon) and the rosette (a drawn SVG: pleated ring, two tails, purple centre).
 
 ## Components
 
 ### Buttons
-Compact and plain: a solid fill, semibold 15px label, optional 16px line icon on the left.
-- **Shape:** gently softened (6px), 10px by 16px padding; small size 6px by 12px at 14px; page-ending actions go to 12px by 24px at 16px.
-- **Primary (red):** one per view, the page's main action. White text, darkens to Pressed Red on hover.
-- **Ink:** every other committing action (apply filters, search, approve, accept, save details). Hovers to Lifted Navy.
-- **Quiet:** white with a 25% ink border that firms to 60% on hover; edit, decline, cancel. Destructive quiet buttons take red text.
-- **On ink grounds:** white fill with ink text hovering to salmon, or an outline at 40% white.
-- **Hover / Focus:** 150ms colour transition; focus is the global 3px ink outline at 2px offset. Disabled at 50% opacity.
-
-### Chips (status)
-- **Style:** 13px semibold text on a wash, 4px corners, 2px by 8px padding. Green wash for approved/accepted/adopted, amber wash for pending/reserved, 8% ink for declined.
-- **Photo badge:** on a listing photo, a solid green (adopted) or amber (reserved) tag in 12px bold caps, top left.
-
-### Cards / Containers
-- **Listing:** not a card. A 4:5 photo plate, the lede below at 17px, then a 14px fact row (pin icon and town, size, fee pushed right in ink semibold). The whole item is the link; hover underlines the lede and scales the photo 3% over 500ms.
-- **No-photo plate:** a salmon 4:5 plate set like a text-only classified: code and section at top, the name in large lede caps, "No photo yet" at the foot.
-- **Raised panel:** white, 6px corners, Lifted panel shadow, 20px to 28px padding.
+- **Shape:** ribbon pills (999px), 700 weight, 15px, icon gap 8px; press nudges down 1px.
+- **Primary:** Rosette Purple, white text; hover Pressed Purple.
+- **Gold pill:** Ribbon Gold with aubergine text, hover #ffc94d. Reserved for "List a pet".
+- **Outline:** white with a 20% aubergine border; hover turns border and text purple. Used for Cancel and secondary actions.
+- **On purple:** `btn-light` (white) and `btn-outline-light` (45% white border).
+- **Google:** "Continue with Google" keeps Google's own white button (#1f1f1f text, #747775 border, the four-colour G). Never restyle it in brand colours. An "or" rule follows it.
 
 ### Inputs / Fields
-- **Style:** white, 1px border at 25% ink, 6px corners, 10px by 12px padding, 15px text, Faded Ink placeholder.
-- **Focus:** border goes full ink with a 2px ring at 15% ink. In the ink header the search field uses a salmon ring instead.
-- **Error:** invalid fields take a Classified Red border; the message sits below in 14px medium red.
-- **Choice cards:** white bordered rows (radio or checkbox inside) whose border turns ink when checked, with a paper ground or an inset ink line.
+- **Style:** white, 22% aubergine border, 10px corners, 11px 14px padding, purple caret and accent colour.
+- **Focus:** purple border plus a 0.2rem 18% purple halo. Global `:focus-visible` is a 3px purple outline, gold on dark grounds.
+- **Error:** Signal Red border and 600-weight message; no warning icon inside the field.
+- **Option tiles:** radio or checkbox inside a white 12px tile; checked state is a purple inset ring on #faf7fe (role picker, filters).
+
+### Entry card (signature)
+White 16px card, 10px inset, 4:5 photo (12px), then "Entry 00N · 110 Dogs" in purple code, the name in Bricolage 800, a record line, and a meta row (town, size, fee pushed right). The whole card is one link via the name. Hover rises 4px, deepens the lift and scales the photo to 1.04. With no photo the well shows the class icon and the name set large.
+
+### Ribbon and rosette (signature)
+Status other than available is written on the photo as a ribbon from the left edge: Wait Amber "Reserved", Go Green "Adopted". The adopted entry also wears the gold rosette over its top-right corner (larger on the animal page). The rosette is decorative (`aria-hidden`); the ribbon text carries the status. The only other rosette is the brand mark beside the wordmark.
+
+### Class tiles and class rail
+Home tiles: white, 16px, icon in a lilac circle that turns purple on hover, name in Bricolage 800, "110 · 12 waiting". The Shelters & rescues tile is aubergine with a gold icon. The browse rail is purple: gold group heads, class rows as pills with the code in Ring Mist, the active class a white pill with aubergine text.
 
 ### Navigation
-- **Shell bar:** ink, 72px. Wordmark in 30px Archivo Narrow 700, a white search field up to 560px, then Adopt / Vets / Dashboard / Sign in in 15px semibold white, the current item and hover in salmon, and the red "List a pet" button last. Below 1024px the links fold into a "Menu" disclosure that opens a white panel.
-- **Index rail:** salmon, numbered rows with code, name and count, 1px rules between rows; the current section takes a Deep Salmon fill and bold weight; hover underlines at 2px.
-- **Pagination:** opens on a 3px ink rule; a range count on the left; condensed numerals in 40px squares, the current page in an ink fill.
-- **Footer:** ink, 80% white text, a demo-data notice under a 15% white hairline.
+Aubergine 72px bar: rosette mark and Bricolage 800 wordmark, a white pill search, 700-weight links that turn gold on hover and active, and the gold "List a pet" pill at the end. On mobile the pill stays in the bar beside a pill-shaped Menu toggle.
 
-### Classified Lede (signature)
-The run-in caps line that introduces every animal on listings, detail pages and vet rows. It is the system's identity: condensed bold caps, tight leading, a full stop at the end, facts in the order an adopter scans.
+### Exhibitor card
+White 16px card, 24px padding: a purple initial disc, kind in purple label, name, town, and the waiting count in Bricolage 800 purple.
+
+### Bands, tables, modal
+Flash messages are full-width bands (Go Green or Signal Red, white text). Tables are borderless with lilac rules and a 2px purple underline on headers. Destructive forms confirm in a Bootstrap modal, never `window.confirm`.
+
+### Motion
+One law, rise and settle: `cubic-bezier(0.16, 1, 0.3, 1)`. Sections opt in with `data-reveal` / `data-reveal-group` and rise 22px as they enter, siblings 70ms apart; content is visible by default and only hidden when the head script adds `motion-ok`. Float cards arrive then bob slowly. The rosette's landing (scale 1.6 and -24deg to rest, 0.9s, 0.35s late) is the one decisive state change. Entry photos carry a `view-transition-name` and glide into the animal's page on cross-document navigation. `prefers-reduced-motion` removes all of it, view transitions included.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** introduce every animal with its classified lede in Archivo Narrow 700 caps, and keep the fact row to town, size and fee.
-- **Do** hold every animal photo to the 4:5 plate, with the salmon no-photo plate as the fallback.
-- **Do** reserve the red button for the page's one primary action; use ink buttons for every other commit, including approve and accept.
-- **Do** show current state with a Deep Salmon fill on salmon or an ink fill on paper; show checked choices with an ink border.
-- **Do** open sections with the 3px ink rule and divide rows with 1px hairlines.
-- **Do** give categories their classification code (110 Dogs, 120 Cats ...) wherever a section is named.
-- **Do** set counts, fees and prices in tabular figures.
+- **Do** give every animal its "Entry 00N" number and class code wherever it appears as a card.
+- **Do** write status as ribbon text on the photo, in Wait Amber or Go Green.
+- **Do** lead a newest-first list with the newest entry in full purple, once.
+- **Do** use the soft purple lift for depth and the one easing curve for every transition.
+- **Do** keep content visible without JavaScript; motion is an opt-in layer.
 
 ### Don't:
-- **Don't** use red for selection, hover, focus, or anything that is not a primary action, an error or a destructive action.
-- **Don't** make a green button; green is status after the fact.
-- **Don't** box listings in shadowed cards; separate them with space and rules.
-- **Don't** crop animal photos to any ratio other than 4:5.
-- **Don't** build the pastel paw-print card grid with an orange "Adopt don't shop" hero.
+- **Don't** fill anything with gold except a rosette or the "List a pet" pill.
+- **Don't** put a rosette on any entry that is not adopted, or use it as a generic badge.
+- **Don't** add codes, numbers or tags beyond class codes and entry numbers.
+- **Don't** use red, green or amber outside status, errors and destructive actions.
+- **Don't** use cream or grey grounds, hard offset shadows, or bordered cards.
+- **Don't** restyle the Google button in brand colours.
+- **Don't** add small gold or purple kicker lines above headings.

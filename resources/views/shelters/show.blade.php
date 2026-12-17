@@ -11,8 +11,8 @@
                 <div class="col-lg-7 d-flex align-items-center gap-4">
                     <span class="exhibitor-mark bg-white" style="width:5rem;height:5rem;font-size:2rem;color:var(--tm-purple)" aria-hidden="true">{{ str($shelter->name)->substr(0, 1)->upper() }}</span>
                     <div>
-                        <p class="fw-bold text-gold mb-1">{{ \App\Models\ShelterProfile::KINDS[$shelter->kind] ?? 'Shelter' }} · {{ $shelter->city }}</p>
-                        <h1 class="tm-heading tm-title text-white mb-0">{{ $shelter->name }}</h1>
+                        <h1 class="tm-heading tm-title text-white mb-2">{{ $shelter->name }}</h1>
+                        <p class="fs-17 fw-semibold text-on-purple mb-0">{{ \App\Models\ShelterProfile::KINDS[$shelter->kind] ?? 'Shelter' }} in {{ $shelter->city }}</p>
                     </div>
                 </div>
                 <div class="col-lg-5">
