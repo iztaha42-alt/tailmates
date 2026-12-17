@@ -29,6 +29,15 @@
         ],
         "createdAt": "2026-12-17T14:14:42.143Z",
         "reason": "Claude: monospace for code snippets in the printed project report; DESIGN.md governs the website, which shows no code"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "cascadia mono",
+        "files": [
+          "docs/code-guide-source/code-guide.html"
+        ],
+        "createdAt": "2026-12-17T14:33:09.124Z",
+        "reason": "Claude: monospace for code snippets in the printed code guide (same exception as the project report); DESIGN.md governs the website, which shows no code"
       }
     ]
   }

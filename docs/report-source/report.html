@@ -451,7 +451,7 @@ DB::transaction(function () use ($adoptionRequest, $animal, $status) {
   <h2>Authorization (what may you do?)</h2>
   <table>
     <tr><th style="width:34%">Rule</th><th>Where it is enforced</th></tr>
-    <tr><td>Dashboard, listing, requesting, booking and every change require login</td><td><code>auth</code> middleware group in <code>routes/web.php</code>. Guests are redirected to <code>/login</code>, then sent back to the page they wanted.</td></tr>
+    <tr><td>Dashboard, listing, requesting, booking and every change require login</td><td><code>auth</code> middleware group in <code>routes/web.php</code>. A guest who tries to list a pet, ask to adopt or book a vet is sent to <code>/register</code> with a note explaining that an account is needed (<code>redirectGuestsTo</code> in <code>bootstrap/app.php</code>); other members-only pages send guests to <code>/login</code>. After joining they are sent back to the page they wanted. The database also requires every listing and request to belong to a real user.</td></tr>
     <tr><td>Login and register pages are for guests only</td><td><code>guest</code> middleware group</td></tr>
     <tr><td>Only the lister can edit, delete, approve or decline</td><td><code>AnimalController::authorizeOwner()</code>, <code>AdoptionRequestController@update</code> → HTTP 403 otherwise</td></tr>
     <tr><td>Only the sender can withdraw, and only while pending</td><td><code>AdoptionRequestController@destroy</code></td></tr>
@@ -550,7 +550,7 @@ DB::transaction(function () use ($adoptionRequest, $animal, $status) {
   <h2>How the project was tested</h2>
   <ul>
     <li><b>Automated:</b> PHPUnit is set up (<code>phpunit.xml</code>), with Laravel's example feature test that checks the home page returns HTTP 200 (<code>tests/Feature/ExampleTest.php</code>). Run with <code>./vendor/bin/sail artisan test</code>.</li>
-    <li><b>Request checks:</b> every public page was requested and checked for HTTP 200, and protected pages (<code>/dashboard</code>, <code>/vet-profile</code>, <code>/animals/create</code>) were checked to redirect guests to <code>/login</code>, both locally and on the live site.</li>
+    <li><b>Request checks:</b> every public page was requested and checked for HTTP 200, and protected pages (<code>/dashboard</code>, <code>/vet-profile</code>, <code>/animals/create</code>) were checked to redirect guests (listing a pet goes to <code>/register</code>), both locally and on the live site.</li>
     <li><b>Browser checks:</b> pages were rendered in headless Chrome at desktop (1440 px) and phone (390 px) widths, signed out and signed in as the demo lister and vet, checking for horizontal overflow and JavaScript errors. The mobile menu and the confirmation dialog were exercised.</li>
     <li><b>Manual walkthroughs</b> of each workflow with the demo accounts: request → approve; book → accept.</li>
   </ul>
@@ -558,7 +558,7 @@ DB::transaction(function () use ($adoptionRequest, $animal, $status) {
   <h2>Known limitations (honest list)</h2>
   <div class="callout warn">
   <ol style="margin:0">
-    <li><b>Few automated tests.</b> The business rules (owner-only actions, approving declines others, guests are redirected) are not covered by feature tests yet.</li>
+    <li><b>Few automated tests.</b> <code>GuestAccessTest</code> proves guests cannot list or adopt, but other business rules (owner-only actions, approving declines others) are not covered by feature tests yet.</li>
     <li><b>Approve/decline does not re-check the current status on the server.</b> The buttons only appear for pending requests, but a hand-crafted request could approve an already declined request or one for an animal that is already adopted. The same applies to accepting an appointment that is not pending. Fix: <code>abort_unless($adoptionRequest-&gt;status === 'pending' &amp;&amp; $animal-&gt;status !== 'adopted', 409)</code>.</li>
     <li><b>Authorization checks are inline</b> (<code>abort_unless</code> in controllers) rather than Laravel Policies, which would put each rule in one reusable place.</li>
     <li><b>No login rate limiting</b>, so passwords could be guessed repeatedly. Fix: <code>-&gt;middleware('throttle:5,1')</code> on <code>POST /login</code>.</li>
@@ -665,7 +665,7 @@ DB::transaction(function () use ($adoptionRequest, $animal, $status) {
   <div class="qa"><div class="q"><span class="n">63</span>Why <code>trustProxies(at: '*')</code>?</div><div class="a"><p>Vercel terminates HTTPS at its proxy and forwards plain HTTP to PHP. Trusting the proxy headers lets Laravel know the original request was HTTPS, so generated links, redirects and asset URLs use <code>https://</code>.</p></div></div>
 
   <h2 class="qa-group">Testing and improvement</h2>
-  <div class="qa"><div class="q"><span class="n">64</span>How did you test the application?</div><div class="a"><p>PHPUnit is configured with the example feature test (home page returns 200). Beyond that I checked every page's HTTP status, that guests are redirected from protected pages (locally and live), rendered all pages at desktop and phone widths in headless Chrome checking for overflow and JavaScript errors, and walked through each workflow with the demo accounts. More feature tests are the first item in future work.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">64</span>How did you test the application?</div><div class="a"><p>PHPUnit runs the example feature test (home page returns 200) and <code>GuestAccessTest</code>, six feature tests proving that guests cannot list a pet or ask to adopt (they are redirected to register and nothing is saved), that they return to the animal after registering, and that registered members can do both. Beyond that I checked every page's HTTP status, that guests are redirected from protected pages (locally and live), rendered all pages at desktop and phone widths in headless Chrome checking for overflow and JavaScript errors, and walked through each workflow with the demo accounts. More feature tests are the first item in future work.</p></div></div>
   <div class="qa"><div class="q"><span class="n">65</span>What are the weaknesses of your project?</div><div class="a"><p>Few automated tests; approve/accept don't re-check that the item is still pending on the server; permission checks are inline instead of Policies; no rate limit on login; no email notifications or password reset; the Back button can show a cached signed-in page after logout. Chapter 10 lists the fix for each.</p></div></div>
   <div class="qa"><div class="q"><span class="n">66</span>If you had more time, what would you add first?</div><div class="a"><p>Feature tests for every rule (e.g. <code>$this-&gt;actingAs($stranger)-&gt;put(route('animals.update', $animal))-&gt;assertForbidden()</code>), Laravel Policies, login throttling, and email notifications so listers and adopters don't have to keep checking the dashboard.</p></div></div>
 </section>
