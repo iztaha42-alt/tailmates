@@ -12,6 +12,15 @@ class ShelterProfile extends Model
 {
     public const KINDS = ['shelter' => 'Shelter', 'rescue' => 'Rescue'];
 
+    /** The same kinds in the plural, for the directory's filter buttons. */
+    public const KINDS_PLURAL = ['shelter' => 'Shelters', 'rescue' => 'Rescues'];
+
+    /** This organisation's kind in the current language ("Shelter" or "Rescue"). */
+    public function kindLabel(): string
+    {
+        return __(self::KINDS[$this->kind] ?? 'Shelter');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

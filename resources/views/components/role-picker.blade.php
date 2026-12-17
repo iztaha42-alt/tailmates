@@ -1,7 +1,7 @@
 @props(['role' => 'member'])
 {{-- "I'm joining as": one tile per account type in User::ROLES. --}}
 <fieldset>
-    <legend class="form-label">I'm joining as</legend>
+    <legend class="form-label">{{ __("I'm joining as") }}</legend>
     <div class="d-grid gap-2">
         @foreach (\App\Models\User::ROLES as $value => [$title, $desc])
             <label class="option-card">
@@ -10,8 +10,8 @@
                     <x-icon :name="['member' => 'heart', 'shelter' => 'house-heart', 'vet' => 'stethoscope'][$value] ?? 'heart'" class="icon-md" />
                 </span>
                 <span>
-                    <span class="d-block fw-bold">{{ $title }}</span>
-                    <span class="d-block small text-ink-soft">{{ $desc }}</span>
+                    <span class="d-block fw-bold">{{ __($title) }}</span>
+                    <span class="d-block small text-ink-soft">{{ __($desc) }}</span>
                 </span>
             </label>
         @endforeach

@@ -11,7 +11,7 @@ class VetServiceController extends Controller
     {
         $profile = $request->user()->vetProfile;
         if (! $profile) {
-            return redirect()->route('vet-profile.edit')->with('error', 'Save your clinic profile before adding services.');
+            return redirect()->route('vet-profile.edit')->with('error', __('Save your clinic profile before adding services.'));
         }
 
         $profile->services()->create($request->validate([
@@ -21,7 +21,7 @@ class VetServiceController extends Controller
             'duration_minutes' => ['required', 'integer', 'min:5', 'max:480'],
         ]));
 
-        return redirect()->route('vet-profile.edit')->with('status', 'Service added. It now shows on your public profile.');
+        return redirect()->route('vet-profile.edit')->with('status', __('Service added. It now shows on your public profile.'));
     }
 
     public function destroy(Request $request, VetService $vetService)
@@ -29,6 +29,6 @@ class VetServiceController extends Controller
         abort_unless($vetService->vetProfile->user_id === $request->user()->id, 403);
         $vetService->delete();
 
-        return back()->with('status', 'Service removed.');
+        return back()->with('status', __('Service removed.'));
     }
 }

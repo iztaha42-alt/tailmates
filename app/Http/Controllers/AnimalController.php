@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class AnimalController extends Controller
 {
-    public const SORTS = ['newest' => 'Newest first', 'fee_low' => 'Lowest fee', 'youngest' => 'Youngest first', 'oldest' => 'Oldest first'];
+    public const SORTS = ['newest' => 'Newest first', 'youngest' => 'Youngest first', 'oldest' => 'Oldest first'];
 
     public function index(Request $request)
     {
@@ -39,7 +39,6 @@ class AnimalController extends Controller
             ->when($filters['age'] ?? null, fn ($q, $v) => $q->whereBetween('age_months', [Animal::AGES[$v]['min'], Animal::AGES[$v]['max']]))
             ->when($filters['city'] ?? null, fn ($q, $v) => $q->whereLike('city', "%{$v}%"))
             ->when($filters['sort'] ?? 'newest', fn ($q, $sort) => match ($sort) {
-                'fee_low' => $q->orderBy('fee')->latest(),
                 'youngest' => $q->orderBy('age_months'),
                 'oldest' => $q->orderByDesc('age_months'),
                 default => $q->latest(),
@@ -91,7 +90,7 @@ class AnimalController extends Controller
 
         $animal = $request->user()->animals()->create($data);
 
-        return redirect()->route('animals.show', $animal)->with('status', "{$animal->name} is listed. You'll see adoption requests on your dashboard.");
+        return redirect()->route('animals.show', $animal)->with('status', __(":name is listed. You'll see adoption requests on your dashboard.", ['name' => $animal->name]));
     }
 
     public function edit(Animal $animal)
@@ -113,7 +112,7 @@ class AnimalController extends Controller
 
         $animal->update($data);
 
-        return redirect()->route('animals.show', $animal)->with('status', 'Listing updated.');
+        return redirect()->route('animals.show', $animal)->with('status', __('Listing updated.'));
     }
 
     public function destroy(Animal $animal)
@@ -122,7 +121,7 @@ class AnimalController extends Controller
         Photos::delete($animal->photo_path);
         $animal->delete();
 
-        return redirect()->route('dashboard')->with('status', "{$animal->name}'s listing was removed.");
+        return redirect()->route('dashboard')->with('status', __(":name's listing was removed.", ['name' => $animal->name]));
     }
 
     private function validated(Request $request, bool $editing = false): array
@@ -136,12 +135,11 @@ class AnimalController extends Controller
             'age_extra_months' => ['required', 'integer', 'min:0', 'max:11'],
             'size' => ['required', Rule::in(array_keys(Animal::SIZES))],
             'city' => ['required', 'string', 'max:60'],
-            'fee' => ['required', 'integer', 'min:0', 'max:100000'],
             'description' => ['required', 'string', 'min:30', 'max:3000'],
             'photo' => ['nullable', 'image', 'max:5120'],
             'status' => [$editing ? 'required' : 'nullable', Rule::in(array_keys(Animal::STATUSES))],
         ], [
-            'description.min' => 'Tell adopters a bit more: at least 30 characters about personality, routine and needs.',
+            'description.min' => __('Tell adopters a bit more: at least 30 characters about personality, routine and needs.'),
         ]);
 
         $data['age_months'] = $data['age_years'] * 12 + $data['age_extra_months'];
@@ -156,6 +154,6 @@ class AnimalController extends Controller
 
     private function authorizeOwner(Animal $animal): void
     {
-        abort_unless(auth()->id() === $animal->user_id, 403, 'Only the person who listed this animal can change it.');
+        abort_unless(auth()->id() === $animal->user_id, 403, __('Only the person who listed this animal can change it.'));
     }
 }

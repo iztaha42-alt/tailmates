@@ -23,7 +23,7 @@ class GuestAccessTest extends TestCase
 
         return $owner->animals()->create([
             'category_id' => $category->id, 'name' => 'Biscuit', 'sex' => 'female', 'age_months' => 24,
-            'size' => 'medium', 'city' => 'Leeds', 'fee' => 50, 'status' => 'available',
+            'size' => 'medium', 'city' => 'Leeds', 'status' => 'available',
             'description' => 'A calm, friendly dog who loves long walks and naps.',
         ]);
     }
@@ -32,7 +32,7 @@ class GuestAccessTest extends TestCase
     {
         return [
             'name' => 'Pepper', 'category_id' => $category->id, 'sex' => 'male', 'age_years' => 1,
-            'age_extra_months' => 0, 'size' => 'small', 'city' => 'York', 'fee' => 0,
+            'age_extra_months' => 0, 'size' => 'small', 'city' => 'York',
             'description' => 'A playful young dog looking for an active family.',
         ];
     }

@@ -17,6 +17,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
+// The language switch: remember the choice and go back to the same page.
+Route::get('/language/{locale}', function (string $locale) {
+    session(['locale' => $locale]);
+
+    return redirect()->back(fallback: route('home'));
+})->whereIn('locale', array_keys(config('tailmates.locales')))->name('locale');
+
 Route::get('/animals', [AnimalController::class, 'index'])->name('animals.index');
 Route::get('/vets', [VetController::class, 'index'])->name('vets.index');
 Route::get('/vets/{vetProfile}', [VetController::class, 'show'])->name('vets.show');

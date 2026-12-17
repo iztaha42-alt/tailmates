@@ -4,7 +4,7 @@
  * numbered show classes, and a gold rosette for every animal that gets adopted.
  * Bootstrap 5 is imported compiled and re-skinned through its CSS variables (see DESIGN.md).
  */
-@import 'bootstrap/dist/css/bootstrap.min.css';
+/* Bootstrap itself is loaded separately: bootstrap-ltr.css or bootstrap-rtl.css, chosen by the page's language. */
 
 :root,
 [data-bs-theme='light'] {
@@ -30,9 +30,9 @@
     --tm-float: 0 30px 60px -24px rgba(20, 0, 50, 0.65);
     --tm-radius: 16px;
     --tm-ease: cubic-bezier(0.16, 1, 0.3, 1);   /* the one motion law: rise and settle */
-    --tm-font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --tm-font-display: 'Bricolage Grotesque', 'Cairo', ui-sans-serif, system-ui, sans-serif;
 
-    --bs-body-font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --bs-body-font-family: 'Public Sans', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
     --bs-body-font-size: 0.9375rem;
     --bs-body-line-height: 1.55;
     --bs-body-color: var(--tm-plum);
@@ -204,9 +204,9 @@ h1, h2, h3 { text-wrap: balance; }
     padding: 0.6875rem 0.875rem; font-size: 0.9375rem; border-radius: 10px;
 }
 .form-control::placeholder { color: #7d7190; }
-.form-select { padding-right: 2.25rem; }
+.form-select { padding-inline-end: 2.25rem; }
 .form-control:focus, .form-select:focus { border-color: var(--tm-purple); box-shadow: 0 0 0 0.2rem rgba(90, 30, 158, 0.18); }
-.form-control.is-invalid, .form-select.is-invalid { background-image: none; padding-right: 0.875rem; }
+.form-control.is-invalid, .form-select.is-invalid { background-image: none; padding-inline-end: 0.875rem; }
 .form-control::file-selector-button { background: var(--tm-purple); color: #fff; font-weight: 700; }
 .form-control:hover:not(:disabled):not([readonly])::file-selector-button { background: var(--tm-purple-deep); }
 .form-check-input { --bs-border-color: rgba(42, 18, 71, 0.45); width: 1.1em; height: 1.1em; }
@@ -243,11 +243,11 @@ h1, h2, h3 { text-wrap: balance; }
 .navbar-tm .navbar-toggler { color: #fff; border-color: rgba(255, 255, 255, 0.3); padding: 0.375rem 0.875rem; font-weight: 700; font-size: 0.9375rem; gap: 0.5rem; align-items: center; border-radius: 999px; }
 @media (max-width: 991.98px) { .navbar-tm .navbar-toggler { display: inline-flex; } }
 .navbar-tm .navbar-toggler:focus { box-shadow: 0 0 0 0.2rem rgba(242, 182, 50, 0.5); }
-.navbar-tm .search-input { height: 42px; border: 0; padding-left: 2.5rem; border-radius: 999px; }
+.navbar-tm .search-input { height: 42px; border: 0; padding-inline-start: 2.5rem; border-radius: 999px; }
 .navbar-tm .search-input:focus { box-shadow: 0 0 0 0.2rem var(--tm-gold); }
 .navbar-tm .avatar { width: 1.75rem; height: 1.75rem; border-radius: 50%; object-fit: cover; }
 .search-wrap { position: relative; }
-.search-wrap .icon { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--tm-plum-soft); pointer-events: none; width: 1.125rem; height: 1.125rem; }
+.search-wrap .icon { position: absolute; inset-inline-start: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--tm-plum-soft); pointer-events: none; width: 1.125rem; height: 1.125rem; }
 @media (max-width: 991.98px) {
     .navbar-tm .navbar-collapse { padding-block: 0.75rem 1rem; border-top: 1px solid rgba(255, 255, 255, 0.15); margin-top: 0.75rem; }
 }
@@ -272,9 +272,9 @@ h1, h2, h3 { text-wrap: balance; }
 .float-card .tm-photo { border-radius: 12px; }
 .float-card .float-name { font-family: var(--tm-font-display); font-weight: 800; font-size: 1.25rem; margin: 0.625rem 0.25rem 0; letter-spacing: -0.02em; }
 .float-card .float-no { font-size: 0.8125rem; font-weight: 700; color: var(--tm-purple); margin: 0 0.25rem 0.25rem; }
-.float-card:nth-child(1) { left: 4%; top: 0.5rem; rotate: -4deg; }
-.float-card:nth-child(2) { right: 2%; top: 3.5rem; rotate: 5deg; }
-.float-card:nth-child(3) { left: 32%; top: 7.5rem; rotate: -1deg; z-index: 2; }
+.float-card:nth-child(1) { inset-inline-start: 4%; top: 0.5rem; rotate: -4deg; }
+.float-card:nth-child(2) { inset-inline-end: 2%; top: 3.5rem; rotate: 5deg; }
+.float-card:nth-child(3) { inset-inline-start: 32%; top: 7.5rem; rotate: -1deg; z-index: 2; }
 
 /* Show-class tiles, overlapping the ring's lower edge. */
 .class-tiles { position: relative; margin-top: -5.5rem; z-index: 3; display: grid; gap: 0.875rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -312,12 +312,10 @@ h1, h2, h3 { text-wrap: balance; }
 .entry-record { font-size: 0.875rem; color: var(--tm-plum-soft); margin: 0; }
 .entry-meta { display: flex; align-items: center; gap: 0.75rem; margin: auto 0 0; padding-top: 0.625rem; font-size: 0.875rem; color: var(--tm-plum-soft); }
 .entry-meta dd { margin: 0; }
-.entry-meta .fee { margin-left: auto; font-weight: 700; color: var(--tm-plum); }
 /* The newest entry leads in full purple. */
 .entry.is-newest { background: var(--tm-purple); color: #fff; }
 .entry.is-newest .entry-no { color: var(--tm-gold); }
 .entry.is-newest .entry-record, .entry.is-newest .entry-meta { color: var(--tm-on-purple); }
-.entry.is-newest .entry-meta .fee { color: #fff; }
 .entry.is-newest:has(.entry-name a:focus-visible) { outline-color: var(--tm-gold); }
 
 .tm-photo-empty { display: flex; flex-direction: column; justify-content: space-between; padding: 1rem; color: var(--tm-purple); background: var(--tm-lilac-deep); }
@@ -325,13 +323,13 @@ h1, h2, h3 { text-wrap: balance; }
 .tm-photo-empty .icon { width: 2.5rem; height: 2.5rem; }
 
 /* Status is written on the entry as a ribbon. */
-.ribbon { position: absolute; left: 0; top: 1rem; z-index: 2; width: auto !important; height: auto !important; padding: 0.3rem 1.1rem 0.3rem 0.75rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0 100%); }
+.ribbon { position: absolute; inset-inline-start: 0; top: 1rem; z-index: 2; width: auto !important; height: auto !important; padding-block: 0.3rem; padding-inline: 0.75rem 1.1rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0 100%); }
 .ribbon.is-reserved { background: var(--tm-wait); }
 .ribbon.is-adopted { background: var(--tm-go); }
 
 /* The rosette: only on an adopted entry. */
-.rosette { position: absolute; z-index: 3; width: 4.25rem; height: 5.75rem; top: -1rem; right: -0.75rem; filter: drop-shadow(0 8px 10px rgba(42, 18, 71, 0.35)); pointer-events: none; transform-origin: 50% 35%; }
-.rosette-lg { width: 6rem; height: 8.1rem; top: -1.5rem; right: -1rem; }
+.rosette { position: absolute; z-index: 3; width: 4.25rem; height: 5.75rem; top: -1rem; inset-inline-end: -0.75rem; filter: drop-shadow(0 8px 10px rgba(42, 18, 71, 0.35)); pointer-events: none; transform-origin: 50% 35%; }
+.rosette-lg { width: 6rem; height: 8.1rem; top: -1.5rem; inset-inline-end: -1rem; }
 
 .tm-thumb { width: 4rem; flex-shrink: 0; }
 .tm-thumb-sm { width: 3.5rem; flex-shrink: 0; }
@@ -374,10 +372,10 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* ---------- Tables ---------- */
 .table { --bs-table-bg: transparent; --bs-table-color: var(--tm-plum); --bs-table-border-color: var(--tm-rule); --bs-table-hover-bg: rgba(90, 30, 158, 0.04); font-size: 0.9375rem; }
-.table-tm > :not(caption) > * > * { padding: 0.875rem 1rem 0.875rem 0; vertical-align: top; }
-.table-tm > :not(caption) > * > *:last-child { padding-right: 0; }
+.table-tm > :not(caption) > * > * { padding-block: 0.875rem; padding-inline: 0 1rem; vertical-align: top; }
+.table-tm > :not(caption) > * > *:last-child { padding-inline-end: 0; }
 .table-tm thead th { border-bottom: 2px solid var(--tm-purple); font-size: 0.8125rem; font-weight: 700; color: var(--tm-purple); padding-bottom: 0.5rem; }
-.table-facts > :not(caption) > * > * { padding: 0.5rem 1rem 0.5rem 0; }
+.table-facts > :not(caption) > * > * { padding-block: 0.5rem; padding-inline: 0 1rem; }
 .table-facts tr:last-child > * { border-bottom: 0; }
 .table-facts th { font-size: 0.875rem; font-weight: 500; color: var(--tm-plum-soft); }
 .table-facts td { font-weight: 700; }
@@ -413,6 +411,24 @@ h1, h2, h3 { text-wrap: balance; }
 .alert-band.alert-danger { background: var(--tm-signal); color: #fff; }
 .alert-band .btn-close { filter: invert(1) grayscale(1) brightness(2); }
 .modal { --bs-modal-border-radius: var(--tm-radius); --bs-modal-border-color: transparent; --bs-modal-header-border-color: var(--tm-rule); --bs-modal-footer-border-color: var(--tm-rule); }
+
+/* ---------- Arabic, right to left ---------- */
+/* Logical properties above flip most of the layout; these are the parts that need a hand. */
+[dir='rtl'] { --tm-font-display: 'Cairo', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; --bs-body-font-family: 'IBM Plex Sans Arabic', 'Public Sans', ui-sans-serif, system-ui, sans-serif; --bs-body-line-height: 1.7; }
+/* Arabic letters join up: never track them, and give the tall forms room. */
+[dir='rtl'] :is(.tm-heading, .tm-display, .tm-lede, .tm-code, .entry-name, .tile-name, .float-name, .ribbon, .navbar-brand) { letter-spacing: 0; }
+[dir='rtl'] .tm-heading { line-height: 1.3; }
+[dir='rtl'] .tm-display { line-height: 1.25; font-size: clamp(2.3rem, 5vw, 4.5rem); }
+[dir='rtl'] .navbar-brand { font-family: 'Bricolage Grotesque', sans-serif; }
+[dir='rtl'] .ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.6rem 50%); }
+[dir='rtl'] .float-card:nth-child(1) { rotate: 4deg; }
+[dir='rtl'] .float-card:nth-child(2) { rotate: -5deg; }
+[dir='rtl'] .float-card:nth-child(3) { rotate: 1deg; }
+[dir='rtl'] .bg-ring { background: radial-gradient(120% 90% at 20% 30%, var(--tm-purple-bright) 0%, var(--tm-purple) 42%, var(--tm-purple-deep) 100%) !important; }
+[dir='rtl'] .icon-flip { transform: scaleX(-1); }
+[dir='rtl'] .link-arrow:hover .icon { transform: scaleX(-1) translateX(4px); }
+/* Emails, phone numbers and web addresses stay left to right inside Arabic text. */
+[dir='rtl'] :is(input[type='email'], input[type='tel'], input[type='url'], input[type='password']) { direction: ltr; text-align: right; }
 
 /* ---------- Motion: one law, rise and settle ---------- */
 /* Content is visible by default; app.js opts sections into the reveal only when motion is welcome. */

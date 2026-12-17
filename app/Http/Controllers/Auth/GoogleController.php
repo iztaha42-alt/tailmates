@@ -31,7 +31,7 @@ class GoogleController extends Controller
     public function redirect()
     {
         if (! self::enabled()) {
-            return redirect()->route('login')->with('error', "Google sign-in isn't set up on this site yet. Use your email and password.");
+            return redirect()->route('login')->with('error', __("Google sign-in isn't set up on this site yet. Use your email and password."));
         }
 
         return Socialite::driver('google')->redirect();
@@ -46,11 +46,11 @@ class GoogleController extends Controller
         try {
             $google = Socialite::driver('google')->user();
         } catch (Throwable) {
-            return redirect()->route('login')->with('error', "Google sign-in didn't complete. Please try again.");
+            return redirect()->route('login')->with('error', __("Google sign-in didn't complete. Please try again."));
         }
 
         if (! $google->getEmail()) {
-            return redirect()->route('login')->with('error', "Your Google account didn't share an email address, so we can't sign you in with it.");
+            return redirect()->route('login')->with('error', __("Your Google account didn't share an email address, so we can't sign you in with it."));
         }
 
         $user = User::where('google_id', $google->getId())->first()
@@ -107,7 +107,7 @@ class GoogleController extends Controller
         if (User::where('email', $pending['email'])->exists()) {
             $request->session()->forget(self::PENDING);
 
-            return redirect()->route('login')->with('error', 'An account with that email already exists. Sign in, then use Google next time.');
+            return redirect()->route('login')->with('error', __('An account with that email already exists. Sign in, then use Google next time.'));
         }
 
         $user = new User($data + ['email' => $pending['email']]);
@@ -119,7 +119,7 @@ class GoogleController extends Controller
 
         $request->session()->forget(self::PENDING);
 
-        return $this->signIn($request, $user, RegisterController::firstPage($user), 'Welcome to Tailmates.');
+        return $this->signIn($request, $user, RegisterController::firstPage($user), __('Welcome to Tailmates.'));
     }
 
     private function signIn(Request $request, User $user, string $default, ?string $status = null)
@@ -127,6 +127,6 @@ class GoogleController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->intended($default)->with('status', $status ?? "Signed in with Google. Welcome back, {$user->name}.");
+        return redirect()->intended($default)->with('status', $status ?? __('Signed in with Google. Welcome back, :name.', ['name' => $user->name]));
     }
 }

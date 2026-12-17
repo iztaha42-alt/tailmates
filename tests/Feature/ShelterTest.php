@@ -18,7 +18,7 @@ class ShelterTest extends TestCase
         $category = Category::forceCreate(['name' => 'Dogs', 'slug' => 'dogs', 'code' => 110]);
         $user->animals()->create([
             'category_id' => $category->id, 'name' => 'Atlas', 'sex' => 'male', 'age_months' => 60, 'size' => 'large',
-            'city' => 'Austin', 'fee' => 0, 'status' => 'available', 'description' => 'Retired racer, calm and gentle at home.',
+            'city' => 'Austin', 'status' => 'available', 'description' => 'Retired racer, calm and gentle at home.',
         ]);
 
         return $user;

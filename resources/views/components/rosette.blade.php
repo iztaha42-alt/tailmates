@@ -1,5 +1,5 @@
 {{-- The gold rosette an adopted entry wears. Drawn here: pleated ring, two ribbon tails. Decorative; the ribbon text carries the status. --}}
-@props(['label' => 'Home'])
+@props(['label' => null])
 @php
     $pts = [];
     for ($i = 0; $i < 40; $i++) {
@@ -15,5 +15,5 @@
     <circle cx="34" cy="33" r="23" fill="#ffd36b"/>
     <circle cx="34" cy="33" r="23" fill="none" stroke="#d9961a" stroke-width="1.2" stroke-dasharray="2 2.4"/>
     <circle cx="34" cy="33" r="16.5" fill="#5a1e9e"/>
-    <text x="34" y="37" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="11" fill="#fff">{{ $label }}</text>
+    <text x="34" y="37" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="11" fill="#fff">{{ $label ?? __('Home') }}</text>
 </svg>

@@ -1,0 +1,15 @@
+{
+    ":count animals waiting, entered by people, shelters and rescues near you.": "{1} :count animal waiting, entered by people, shelters and rescues near you.|[0,*] :count animals waiting, entered by people, shelters and rescues near you.",
+    ":count already wear the rosette.": "{1} :count already wears the rosette.|[0,*] :count already wear the rosette.",
+    "animals waiting": "{1} animal waiting|[0,*] animals waiting",
+    ":count clinics": "{1} :count clinic|[0,*] :count clinics",
+    ":count organisations": "{1} :count organisation|[0,*] :count organisations",
+    ":count results": "{1} :count result|[0,*] :count results",
+    ":count results for “:query”": "{1} :count result for “:query”|[0,*] :count results for “:query”",
+    ":count requests waiting": "{1} :count request waiting|[0,*] :count requests waiting",
+    ":count services from": "{1} :count service from|[0,*] :count services from",
+    ":count months": "{1} :count month|[0,*] :count months",
+    ":count years": "{1} :count year|[0,*] :count years",
+    ":count yrs": "{1} :count yr|[0,*] :count yrs",
+    ":count min": ":count min"
+}

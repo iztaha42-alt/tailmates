@@ -15,22 +15,25 @@ return Application::configure(basePath: dirname(__DIR__))
         // Vercel terminates HTTPS at its proxy; trust it so generated URLs use https.
         $middleware->trustProxies(at: '*');
 
+        // English or Arabic for every page (see app/Http/Middleware/SetLocale.php).
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+
         // Listing a pet, asking to adopt one and booking a vet all need an account.
         // A guest who tries is sent to sign up (with a note saying why); after joining,
         // RegisterController sends them back to the page they were on.
         $middleware->redirectGuestsTo(function (Request $request) {
-            $action = match (true) {
-                $request->routeIs('animals.create', 'animals.store') => 'list a pet for adoption',
-                $request->routeIs('adoption-requests.store') => 'ask to adopt a pet',
-                $request->routeIs('appointments.store') => 'book a vet',
+            $notice = match (true) {
+                $request->routeIs('animals.create', 'animals.store') => __('You need a free Tailmates account to list a pet for adoption. Create one below, or sign in if you already have one.'),
+                $request->routeIs('adoption-requests.store') => __('You need a free Tailmates account to ask to adopt a pet. Create one below, or sign in if you already have one.'),
+                $request->routeIs('appointments.store') => __('You need a free Tailmates account to book a vet. Create one below, or sign in if you already have one.'),
                 default => null,
             };
 
-            if ($action === null) {
+            if ($notice === null) {
                 return route('login');
             }
 
-            $request->session()->flash('notice', "You need a free Tailmates account to {$action}. Create one below, or sign in if you already have one.");
+            $request->session()->flash('notice', $notice);
 
             return route('register');
         });

@@ -7,4 +7,4 @@ $tone = match ($status) {
     default => 'bg-body-secondary text-body-secondary',
 };
 @endphp
-<span {{ $attributes->class(["badge badge-status $tone"]) }}>{{ $labels[$status] ?? ucfirst($status) }}</span>
+<span {{ $attributes->class(["badge badge-status $tone"]) }}>{{ __($labels[$status] ?? ucfirst($status)) }}</span>

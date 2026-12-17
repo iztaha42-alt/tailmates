@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Support\Photos;
 
 #[Fillable([
-    'category_id', 'name', 'breed', 'sex', 'age_months', 'size', 'city', 'description', 'fee',
+    'category_id', 'name', 'breed', 'sex', 'age_months', 'size', 'city', 'description',
     'vaccinated', 'neutered', 'good_with_kids', 'good_with_pets', 'photo_path', 'photo_credit', 'status',
 ])]
 class Animal extends Model
@@ -38,7 +38,6 @@ class Animal extends Model
             'good_with_kids' => 'boolean',
             'good_with_pets' => 'boolean',
             'age_months' => 'integer',
-            'fee' => 'integer',
         ];
     }
 
@@ -67,34 +66,30 @@ class Animal extends Model
         return Photos::url($this->photo_path);
     }
 
+    /** The age in words, in the current language, e.g. "2 years" or "سنتان". */
     public function ageLabel(bool $short = false): string
     {
         $m = $this->age_months;
         if ($m < 12) {
-            return $short ? "{$m} mo" : $m.' '.str('month')->plural($m);
+            return $short ? __(':count mo', ['count' => $m]) : trans_choice(':count months', $m);
         }
         $y = intdiv($m, 12);
 
-        return $short ? "{$y} yr".($y > 1 ? 's' : '') : $y.' '.str('year')->plural($y);
-    }
-
-    public function feeLabel(): string
-    {
-        return $this->fee > 0 ? config('tailmates.currency').number_format($this->fee) : 'No fee';
+        return $short ? trans_choice(':count yrs', $y) : trans_choice(':count years', $y);
     }
 
     /** The animal's show entry number, e.g. "Entry 024". */
     public function entryNumber(): string
     {
-        return 'Entry '.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+        return __('Entry :number', ['number' => str_pad((string) $this->id, 3, '0', STR_PAD_LEFT)]);
     }
 
     /** One record line: breed (or class), sex and age, e.g. "Beagle · Male · 2 years". */
     public function recordLine(): string
     {
         return implode(' · ', [
-            $this->breed ?: str($this->category->name)->singular(),
-            self::SEXES[$this->sex] ?? ucfirst($this->sex),
+            $this->breed ?: __(str($this->category->name)->singular()->toString()),
+            __(self::SEXES[$this->sex] ?? ucfirst($this->sex)),
             $this->ageLabel(),
         ]);
     }
@@ -102,12 +97,12 @@ class Animal extends Model
     /** The classified lede: the facts an adopter scans for, packed into one line. */
     public function lede(): string
     {
-        $parts = [$this->breed ?: str($this->category->name)->singular()];
-        $parts[] = $this->sex === 'female' ? 'F' : 'M';
+        $parts = [$this->breed ?: __(str($this->category->name)->singular()->toString())];
+        $parts[] = $this->sex === 'female' ? __('F') : __('M');
         $parts[] = $this->ageLabel(true);
         $extras = array_filter([
-            $this->neutered ? ($this->sex === 'female' ? 'spayed' : 'neutered') : null,
-            $this->vaccinated ? 'vaccinated' : null,
+            $this->neutered ? ($this->sex === 'female' ? __('spayed') : __('neutered')) : null,
+            $this->vaccinated ? __('vaccinated') : null,
         ]);
 
         return $this->name.' — '.implode(', ', $parts).'.'.($extras ? ' '.ucfirst(implode(', ', $extras)).'.' : '');

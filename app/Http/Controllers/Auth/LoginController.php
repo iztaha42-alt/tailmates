@@ -21,7 +21,7 @@ class LoginController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => "That email and password don't match an account."])->onlyInput('email');
+            return back()->withErrors(['email' => __("That email and password don't match an account.")])->onlyInput('email');
         }
 
         $request->session()->regenerate();

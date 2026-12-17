@@ -165,7 +165,12 @@ Each colour has one job. Purple acts, aubergine frames, lilac grounds, gold rewa
 **Display Font:** Bricolage Grotesque 600/700/800 (with ui-sans-serif, system-ui)
 **Body Font:** Public Sans 400/500/600/700 (with ui-sans-serif, system-ui)
 
-Both are loaded through `vite.config.js` with the Laravel fonts plugin (`bunny()`); do not add a CDN link.
+**Arabic Display Font:** Cairo 600/700/800
+**Arabic Body Font:** IBM Plex Sans Arabic 400/500/600/700
+
+All four are loaded through `vite.config.js` with the Laravel fonts plugin (`bunny()`); do not add a CDN link. Every stack carries both scripts, so a stray Latin or Arabic word always has a matching face; on `[dir=rtl]` pages the Arabic face leads.
+
+**Arabic, right to left:** the site is bilingual (English, Arabic). Arabic pages set `dir="rtl"`, load Bootstrap's RTL build, and use logical properties (`inset-inline-*`, `padding-inline-*`) so layout mirrors. Arabic letters join, so tracking is always 0 in Arabic, and headings get more line height (display 1.25, headings 1.3, body 1.7). Forward/back arrows carry `.icon-flip`; other icons never mirror. Emails, phones, URLs and passwords stay left to right inside Arabic forms. Digits stay Western (0–9).
 
 **Character:** Bricolage at 800 is the show announcer, loud and slightly quirky in tight negative tracking; Public Sans is the clerk, plain and legible at 15px. Body numerals are tabular site-wide.
 

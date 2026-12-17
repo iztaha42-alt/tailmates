@@ -12,7 +12,7 @@ class ShelterProfileController extends Controller
     public function edit(Request $request)
     {
         $user = $request->user();
-        abort_unless($user->isShelter(), 403, 'Only shelter and rescue accounts have a shelter profile.');
+        abort_unless($user->isShelter(), 403, __('Only shelter and rescue accounts have a shelter profile.'));
 
         return view('shelters.profile', [
             'shelter' => $user->shelterProfile ?? new ShelterProfile(['name' => $user->name, 'city' => $user->city, 'kind' => 'shelter']),
@@ -36,6 +36,6 @@ class ShelterProfileController extends Controller
 
         $request->user()->shelterProfile()->updateOrCreate([], $data);
 
-        return redirect()->route('shelter-profile.edit')->with('status', 'Shelter profile saved. It now shows in Shelters & rescues.');
+        return redirect()->route('shelter-profile.edit')->with('status', __('Shelter profile saved. It now shows in Shelters & rescues.'));
     }
 }

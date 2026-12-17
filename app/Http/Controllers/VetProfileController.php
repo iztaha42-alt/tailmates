@@ -9,7 +9,7 @@ class VetProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        abort_unless($request->user()->isVet(), 403, 'Only vet accounts have a clinic profile.');
+        abort_unless($request->user()->isVet(), 403, __('Only vet accounts have a clinic profile.'));
 
         return view('vets.profile', ['vet' => $request->user()->vetProfile ?? new VetProfile(['city' => $request->user()->city])]);
     }
@@ -30,6 +30,6 @@ class VetProfileController extends Controller
 
         $request->user()->vetProfile()->updateOrCreate([], $data);
 
-        return redirect()->route('vet-profile.edit')->with('status', 'Clinic profile saved.');
+        return redirect()->route('vet-profile.edit')->with('status', __('Clinic profile saved.'));
     }
 }

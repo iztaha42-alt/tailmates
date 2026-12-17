@@ -35,9 +35,9 @@ class RegisterController extends Controller
         // intended(): if a guest was stopped on the way to listing or adopting a pet,
         // send them back there; otherwise to the usual first page for their role.
         return redirect()->intended(self::firstPage($user))->with('status', match ($user->role) {
-            User::ROLE_VET => 'Welcome to Tailmates. Set up your clinic so pet owners can find you.',
-            User::ROLE_SHELTER => 'Welcome to Tailmates. Set up your shelter profile so adopters can find you.',
-            default => 'Welcome to Tailmates.',
+            User::ROLE_VET => __('Welcome to Tailmates. Set up your clinic so pet owners can find you.'),
+            User::ROLE_SHELTER => __('Welcome to Tailmates. Set up your shelter profile so adopters can find you.'),
+            default => __('Welcome to Tailmates.'),
         });
     }
 
