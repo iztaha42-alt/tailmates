@@ -34,7 +34,7 @@ class GoogleController extends Controller
             return redirect()->route('login')->with('error', __("Google sign-in isn't set up on this site yet. Use your email and password."));
         }
 
-        return Socialite::driver('google')->redirect();
+        return $this->google()->redirect();
     }
 
     public function callback(Request $request)
@@ -44,7 +44,7 @@ class GoogleController extends Controller
         }
 
         try {
-            $google = Socialite::driver('google')->user();
+            $google = $this->google()->user();
         } catch (Throwable) {
             return redirect()->route('login')->with('error', __("Google sign-in didn't complete. Please try again."));
         }
@@ -120,6 +120,18 @@ class GoogleController extends Controller
         $request->session()->forget(self::PENDING);
 
         return $this->signIn($request, $user, RegisterController::firstPage($user), __('Welcome to Tailmates.'));
+    }
+
+    /**
+     * The Google driver, told to send people back to this site's own callback address.
+     * Built from the current request, so it is the live https address on Vercel and
+     * http://localhost on Sail, whatever APP_URL says. GOOGLE_REDIRECT_URI still wins if set.
+     */
+    private function google()
+    {
+        return Socialite::driver('google')->redirectUrl(
+            config('services.google.redirect') ?: route('google.callback')
+        );
     }
 
     private function signIn(Request $request, User $user, string $default, ?string $status = null)
