@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/report-source/report.html"
+        ],
+        "createdAt": "2026-12-17T14:14:41.566Z",
+        "reason": "Claude: A4 print document sized in pt; 10pt body (~13px), 8-9pt only for tables, captions and page footer, which is standard for printed reports; screen px thresholds don't apply"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "docs/report-source/report.html"
+        ],
+        "createdAt": "2026-12-17T14:14:41.849Z",
+        "reason": "Claude: the only display-size h1 is the one-word cover title 'Tailmates' on the PDF cover page; chapter h1s are 26pt and short"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "cascadia mono",
+        "files": [
+          "docs/report-source/report.html"
+        ],
+        "createdAt": "2026-12-17T14:14:42.143Z",
+        "reason": "Claude: monospace for code snippets in the printed project report; DESIGN.md governs the website, which shows no code"
+      }
+    ]
+  }
+}

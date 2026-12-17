@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tailmates: Project Report</title>
+<style>
+@font-face { font-family: 'Archivo Narrow'; src: url(fonts/archivo-700.woff2); font-weight: 700; }
+@font-face { font-family: 'Archivo Narrow'; src: url(fonts/archivo-600.woff2); font-weight: 600; }
+@font-face { font-family: 'Public Sans'; src: url(fonts/public-400.woff2); font-weight: 400; }
+@font-face { font-family: 'Public Sans'; src: url(fonts/public-600.woff2); font-weight: 600; }
+@font-face { font-family: 'Public Sans'; src: url(fonts/public-700.woff2); font-weight: 700; }
+
+:root {
+  --ink: #1c2b4a; --ink-soft: #46536f; --salmon: #f3b7a0; --salmon-deep: #e89c81;
+  --paper: #f7f5f0; --rule: #ddd8cc; --signal: #c8391f; --go: #2f7a5b; --wait: #94600b;
+}
+@page {
+  size: A4; margin: 20mm 18mm 20mm 18mm;
+  @bottom-left { content: "Tailmates · Project report"; font: 8pt 'Public Sans', sans-serif; color: #46536f; }
+  @bottom-right { content: counter(page); font: 600 9pt 'Public Sans', sans-serif; color: #1c2b4a; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 10pt/1.55 'Public Sans', system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4 { font-family: 'Archivo Narrow', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; color: var(--ink); break-after: avoid; }
+h1 { font-size: 26pt; margin: 0 0 4mm; padding-top: 3mm; border-top: 3px solid var(--ink); }
+h2 { font-size: 15pt; margin: 7mm 0 2mm; }
+h3 { font-size: 12pt; margin: 5mm 0 1.5mm; }
+p { margin: 0 0 2.6mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+code, .mono { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 8.6pt; background: #efece5; padding: 0 1.2mm; border-radius: 2px; }
+pre { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 8.2pt; line-height: 1.45; background: #1c2b4a; color: #f7f5f0; padding: 3mm 4mm; border-radius: 4px; white-space: pre-wrap; break-inside: avoid; margin: 0 0 3mm; }
+pre .c { color: #f3b7a0; }
+.chapter { break-before: page; }
+.lede { font-family: 'Archivo Narrow', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 8.6pt; }
+
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 8.8pt; break-inside: auto; }
+th { text-align: left; font-size: 7.6pt; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); font-weight: 600; border-bottom: 2px solid var(--ink); padding: 1.4mm 2.5mm 1.4mm 0; }
+td { border-bottom: 1px solid var(--rule); padding: 1.6mm 2.5mm 1.6mm 0; vertical-align: top; }
+tr { break-inside: avoid; }
+
+.callout { background: #fff; border-left: 4px solid var(--salmon-deep); padding: 3mm 4mm; margin: 0 0 4mm; break-inside: avoid; }
+.callout.warn { border-left-color: var(--signal); }
+.callout.ok { border-left-color: var(--go); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.card { background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 3mm 4mm; break-inside: avoid; }
+.card h3, .card h2 { margin-top: 0; }
+.card h2.card-title { font-size: 12pt; margin: 5mm 0 1.5mm; }
+.card h2.card-title:first-child { margin-top: 0; }
+.qa-group { break-after: avoid; }
+
+figure { margin: 0 0 5mm; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 112mm; width: auto; margin: 0 auto; border: 1px solid var(--rule); border-radius: 3px; display: block; }
+figure figcaption { text-align: center; }
+figcaption { font-size: 8.4pt; color: var(--ink-soft); margin-top: 1.5mm; }
+
+.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 2mm; margin: 2mm 0 4mm; }
+.state { font: 600 9pt 'Public Sans', sans-serif; padding: 1.2mm 3mm; border-radius: 3px; background: #ebe7de; }
+.state.pending { background: #f6ead2; color: var(--wait); }
+.state.ok { background: #e3f0ea; color: #1d5540; }
+.state.no { background: #fbe4dd; color: #a92e18; }
+.arrow { color: var(--ink-soft); font-size: 9pt; }
+
+/* Cover */
+.cover { height: 297mm; display: flex; flex-direction: column; }
+.cover .band { background: var(--ink); color: #fff; padding: 22mm 20mm 14mm; }
+.cover .band .brand { font: 700 13pt 'Archivo Narrow', sans-serif; color: var(--salmon); letter-spacing: .02em; text-transform: uppercase; }
+.cover .band h1 { color: #fff; border: 0; font-size: 50pt; line-height: .95; margin: 6mm 0 5mm; padding: 0; }
+.cover .band p { font-size: 13pt; color: rgba(255,255,255,.85); max-width: 130mm; margin: 0; }
+.cover .salmon { background: var(--salmon); padding: 12mm 20mm; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .meta { display: grid; grid-template-columns: 38mm 1fr; row-gap: 3mm; font-size: 11pt; }
+.cover .meta dt { font-weight: 700; }
+.cover .meta dd { margin: 0; border-bottom: 1px solid rgba(28,43,74,.35); min-height: 6mm; }
+.cover .sections { font: 700 15pt 'Archivo Narrow', sans-serif; text-transform: uppercase; line-height: 1.6; columns: 2; }
+.cover .sections span { color: var(--ink-soft); font-weight: 600; margin-right: 2mm; }
+
+/* TOC */
+.toc ol { list-style: none; padding: 0; columns: 1; }
+.toc li { display: flex; gap: 3mm; border-bottom: 1px solid var(--rule); padding: 1.6mm 0; margin: 0; font-size: 10.5pt; }
+.toc li b { font-family: 'Archivo Narrow', sans-serif; width: 9mm; color: var(--ink-soft); }
+
+/* Q&A */
+.qa { break-inside: avoid; border-bottom: 1px solid var(--rule); padding: 2.4mm 0 2mm; }
+.qa .q { font-weight: 700; margin-bottom: 1mm; display: flex; gap: 2.5mm; }
+.qa .q .n { font-family: 'Archivo Narrow', sans-serif; color: var(--signal); min-width: 7mm; }
+.qa .a { padding-left: 9.5mm; }
+.qa .a p:last-child { margin-bottom: 0; }
+.qa-group { font-size: 13pt; margin-top: 6mm; padding: 1.5mm 3mm; background: var(--salmon); border-radius: 2px; }
+.tip { font-size: 8.6pt; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="band">
+    <div class="brand">School project · Web development</div>
+    <h1>Tailmates</h1>
+    <p>A pet adoption marketplace with a vet directory, built with Laravel 13, Blade and Bootstrap 5.</p>
+  </div>
+  <div class="salmon">
+    <div class="sections">
+      <div><span>01</span>Introduction</div>
+      <div><span>02</span>Features</div>
+      <div><span>03</span>Technology</div>
+      <div><span>04</span>Architecture</div>
+      <div><span>05</span>Database</div>
+      <div><span>06</span>Workflows</div>
+      <div><span>07</span>Security</div>
+      <div><span>08</span>Interface</div>
+      <div><span>09</span>Deployment</div>
+      <div><span>10</span>Testing &amp; limits</div>
+      <div><span>A</span>Exam questions</div>
+    </div>
+    <dl class="meta">
+      <dt>Student</dt><dd></dd>
+      <dt>Class / course</dt><dd></dd>
+      <dt>Teacher</dt><dd></dd>
+      <dt>Date</dt><dd></dd>
+      <dt>Live site</dt><dd style="border:0">tailmates-two.vercel.app</dd>
+      <dt>Source code</dt><dd style="border:0">github.com/iztaha42-alt/tailmates</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ TOC ============ -->
+<section class="chapter toc">
+  <h1>Contents</h1>
+  <ol>
+    <li><b>1</b>Introduction: the problem, the users and the goals<span style="margin-left:auto;font-weight:600">3</span></li>
+    <li><b>2</b>Features, by role<span style="margin-left:auto;font-weight:600">4</span></li>
+    <li><b>3</b>Technology choices and why<span style="margin-left:auto;font-weight:600">5</span></li>
+    <li><b>4</b>Architecture: MVC, the request lifecycle and the folder structure<span style="margin-left:auto;font-weight:600">6</span></li>
+    <li><b>5</b>Database design: tables, relationships and constraints<span style="margin-left:auto;font-weight:600">8</span></li>
+    <li><b>6</b>Key workflows: adoption requests and vet appointments<span style="margin-left:auto;font-weight:600">10</span></li>
+    <li><b>7</b>Security: authentication, authorization and common attacks<span style="margin-left:auto;font-weight:600">12</span></li>
+    <li><b>8</b>User interface: design system, Bootstrap theme and screenshots<span style="margin-left:auto;font-weight:600">14</span></li>
+    <li><b>9</b>Running and deploying: Laravel Sail locally, Vercel in production<span style="margin-left:auto;font-weight:600">18</span></li>
+    <li><b>10</b>Testing, known limitations and future work<span style="margin-left:auto;font-weight:600">19</span></li>
+    <li><b>A</b>Appendix: questions you may be asked about the code, with answers<span style="margin-left:auto;font-weight:600">21</span></li>
+    <li><b>B</b>Appendix: route reference and useful commands<span style="margin-left:auto;font-weight:600">30</span></li>
+  </ol>
+  <div class="callout" style="margin-top:8mm">
+    <p><b>How to read this report.</b> Chapters 1–10 describe the project. Appendix A collects 66 questions a teacher or examiner could ask about the code, grouped by topic, with short answers that point to the exact files. File paths are written like <code>app/Http/Controllers/AnimalController.php</code>.</p>
+  </div>
+</section>
+
+<!-- ============ 1 INTRO ============ -->
+<section class="chapter">
+  <h1>1 · Introduction</h1>
+  <h2>The problem</h2>
+  <p>People who need to rehome a pet, and small shelters, often post on general classified sites or social media. Adopters then have to search several places, and there is no structured way to ask for an animal or to see whether a request was answered. After adopting, the new owner also has to find a vet separately.</p>
+  <p><b>Tailmates</b> puts both steps in one place: find an animal, send the person who listed it a request, and book the animal's first vet visit with a clinic on the same site. The visual idea is the "Pets &amp; Animals" classifieds section of a local newspaper: numbered sections (110 Dogs, 120 Cats…), bold condensed headlines and a salmon-coloured index rail.</p>
+
+  <h2>Users and roles</h2>
+  <table>
+    <tr><th style="width:26%">Role</th><th>What they do</th></tr>
+    <tr><td><b>Visitor</b> (not signed in)</td><td>Browses and filters animals, reads listings, browses vets and their prices. Must sign in to request, list or book.</td></tr>
+    <tr><td><b>Member</b> (<code>role = member</code>)</td><td>Is both an <i>adopter</i> and a <i>lister</i>. Sends adoption requests, lists animals, approves or declines requests for their own animals, and books vet appointments.</td></tr>
+    <tr><td><b>Vet</b> (<code>role = vet</code>)</td><td>Everything a member can do, plus a clinic profile with services and prices, and accepting or declining appointment requests.</td></tr>
+  </table>
+
+  <h2>Goals</h2>
+  <ol>
+    <li><b>The animal comes first.</b> Every listing leads with the photo, name and the facts an adopter needs.</li>
+    <li><b>Requests, not transactions.</b> Adoptions and appointments are requests the lister or vet approves. Fees and prices are shown, but payment happens offline; there is no payment gateway.</li>
+    <li><b>Filter to fit.</b> Section (category), size, sex, age and town are the main ways to narrow the list.</li>
+    <li><b>Success</b> is an animal moving from <span class="state">available</span> to <span class="state ok">adopted</span> through an approved request, and an owner getting an appointment <span class="state ok">accepted</span>.</li>
+  </ol>
+  <div class="callout"><p><b>Demo data.</b> All people, clinics and animals are invented and created by the database seeder. Animal photos are freely licensed images from Wikimedia Commons, and each listing links to its source.</p></div>
+</section>
+
+<!-- ============ 2 FEATURES ============ -->
+<section class="chapter">
+  <h1>2 · Features</h1>
+  <div class="grid2">
+    <div class="card">
+      <h2 class="card-title">Browsing (everyone)</h2>
+      <ul>
+        <li>Home page with a quick search, the six sections with live counts, the latest listings and featured clinics.</li>
+        <li>Adopt page: filter by section, size, sex, age band and town; free-text search over name, breed and town; four sort orders; 12 results per page.</li>
+        <li>Animal page: photo, one-line summary ("the lede"), facts table, health record, description and similar animals.</li>
+        <li>Vets page: search by service or clinic name and filter by town; each clinic shows its price list.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Adopting (members)</h2>
+      <ul>
+        <li>Send one adoption request per animal, with a message (at least 20 characters) and an optional phone number.</li>
+        <li>See the request status on the animal page and on the dashboard.</li>
+        <li>Withdraw a request while it is still pending.</li>
+      </ul>
+      <h2 class="card-title">Listing (members)</h2>
+      <ul>
+        <li>List an animal with a photo, details, health flags and a fee.</li>
+        <li>Edit or remove your own listings; set them to reserved or adopted.</li>
+        <li>Approve or decline requests. Approving marks the animal adopted and declines all other pending requests automatically.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Vets</h2>
+      <ul>
+        <li>Register as a vet and set up a clinic profile (name, town, address, hours, species treated, bio).</li>
+        <li>Add and remove services with a price and a duration. A clinic appears on the Vets page once it has at least one service.</li>
+        <li>Accept or decline appointment requests from the dashboard.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Booking (members)</h2>
+      <ul>
+        <li>Choose a service, give the pet's name and species, pick a day (tomorrow or later) and a time of day, and add notes.</li>
+        <li>The request appears on the vet's dashboard; the answer appears on the owner's dashboard.</li>
+      </ul>
+      <h2 class="card-title">Dashboard (members and vets)</h2>
+      <ul>
+        <li>One page with: requests for my animals, my listings, my adoption requests, my appointments, and (for vets) my clinic's appointment requests.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 TECH ============ -->
+<section class="chapter">
+  <h1>3 · Technology choices</h1>
+  <table>
+    <tr><th style="width:22%">Part</th><th style="width:26%">Technology</th><th>Why</th></tr>
+    <tr><td>Language</td><td>PHP 8.6</td><td>The course language. Modern PHP has typed properties, enums, match expressions and attributes, which the code uses.</td></tr>
+    <tr><td>Framework</td><td>Laravel 13</td><td>Gives routing, an ORM (Eloquent), migrations, validation, authentication, sessions, CSRF protection and Blade templates out of the box, so the project could focus on the marketplace logic.</td></tr>
+    <tr><td>Templates</td><td>Blade + Blade components</td><td>Server-rendered HTML is simple, fast, works without JavaScript and is easy to secure (output is escaped by default).</td></tr>
+    <tr><td>CSS framework</td><td>Bootstrap 5.3</td><td>A responsive grid and ready components (navbar, cards, forms, tables, modal, pagination). It is re-coloured to the Tailmates look through Bootstrap's CSS variables, so no Sass toolchain is needed.</td></tr>
+    <tr><td>JavaScript</td><td>Bootstrap JS (+ Popper)</td><td>Only for the collapsing mobile menu and filter panel, dismissible alerts and the confirmation dialog. The site still works if JavaScript fails.</td></tr>
+    <tr><td>Asset build</td><td>Vite + laravel-vite-plugin</td><td>Bundles and versions the CSS/JS and self-hosts the fonts (Archivo Narrow and Public Sans).</td></tr>
+    <tr><td>Database</td><td>MySQL (local), PostgreSQL on Neon (production)</td><td>Eloquent and the query builder generate SQL for both, so the same code runs on each.</td></tr>
+    <tr><td>Local environment</td><td>Docker + Laravel Sail in Ubuntu (WSL2)</td><td>Everyone gets the same PHP, MySQL and Node versions with one command: <code>sail up</code>.</td></tr>
+    <tr><td>Hosting</td><td>Vercel + community <code>vercel-php</code> runtime</td><td>Free hosting with automatic deploys from GitHub. Photos are stored in Vercel Blob because Vercel's file system is read-only.</td></tr>
+  </table>
+
+  <h2>Why server-rendered pages and not a JavaScript single-page app?</h2>
+  <p>The site is mostly lists, detail pages and forms. Server-rendered Blade pages load fast, are indexable by search engines, need no separate API, and let Laravel handle validation errors, sessions and CSRF in one place. A single-page app would have doubled the work (an API plus a front-end app) without a clear benefit for this kind of site.</p>
+</section>
+
+<!-- ============ 4 ARCHITECTURE ============ -->
+<section class="chapter">
+  <h1>4 · Architecture</h1>
+  <h2>Model–View–Controller</h2>
+  <p>Laravel follows the MVC pattern, and Tailmates keeps to it:</p>
+  <ul>
+    <li><b>Models</b> (<code>app/Models</code>) represent database tables and their relationships: <code>User</code>, <code>Category</code>, <code>Animal</code>, <code>AdoptionRequest</code>, <code>VetProfile</code>, <code>VetService</code>, <code>Appointment</code>. Display helpers live on the model too, for example <code>Animal::lede()</code>, <code>ageLabel()</code> and <code>feeLabel()</code>.</li>
+    <li><b>Controllers</b> (<code>app/Http/Controllers</code>) receive the request, validate input, check permissions, call the models and choose a view or a redirect.</li>
+    <li><b>Views</b> (<code>resources/views</code>) are Blade templates. Shared parts are Blade components: the page <code>layout</code>, the form <code>field</code>, the animal <code>listing</code> card, the <code>photo</code>, the <code>status</code> badge and the <code>icon</code>.</li>
+  </ul>
+
+  <h2>What happens when someone opens <code>/animals/1</code></h2>
+  <ol>
+    <li>The web server sends the request to <code>public/index.php</code> (on Vercel, via <code>api/index.php</code>), which boots Laravel (<code>bootstrap/app.php</code>).</li>
+    <li>The <b>router</b> matches <code>GET /animals/{animal}</code> in <code>routes/web.php</code> and runs the <code>web</code> middleware group: sessions, cookies, CSRF protection.</li>
+    <li><b>Route model binding</b> loads <code>Animal</code> with id 1 from the database, or returns a 404 page if it does not exist.</li>
+    <li><code>AnimalController@show</code> eager-loads the category and owner, works out whether the visitor is the owner, finds their existing request and loads similar animals.</li>
+    <li>The controller returns the <code>animals.show</code> view. Blade compiles it to plain PHP, fills in the data (escaping every value) and wraps it in the layout component.</li>
+    <li>The HTML response goes back to the browser, which loads the Vite-built CSS and JS.</li>
+  </ol>
+
+  <h2>Folder structure (the parts written for this project)</h2>
+<pre>app/
+  Http/Controllers/       <span class="c"># 10 controllers + Auth/LoginController, Auth/RegisterController</span>
+  Models/                 <span class="c"># 7 Eloquent models</span>
+  Support/Photos.php      <span class="c"># photo storage: local disk or Vercel Blob</span>
+  Database/NeonPostgresConnector.php  <span class="c"># Postgres connection fix for Neon on Vercel</span>
+  Providers/AppServiceProvider.php
+config/tailmates.php      <span class="c"># currency, photo storage mode, Blob token</span>
+database/migrations/      <span class="c"># table definitions</span>
+database/seeders/DatabaseSeeder.php  <span class="c"># demo users, animals, clinics</span>
+resources/views/          <span class="c"># Blade pages + components/</span>
+resources/css/app.css     <span class="c"># Bootstrap import + Tailmates theme</span>
+resources/js/app.js       <span class="c"># Bootstrap JS + confirmation dialog</span>
+routes/web.php            <span class="c"># every URL of the site</span>
+api/index.php, vercel.json  <span class="c"># Vercel deployment</span></pre>
+
+  <h2>Controllers at a glance</h2>
+  <table>
+    <tr><th style="width:32%">Controller</th><th>Responsibility</th></tr>
+    <tr><td><code>HomeController</code></td><td>Home page: sections with counts, latest 8 animals, 4 clinics.</td></tr>
+    <tr><td><code>AnimalController</code></td><td>Browse/filter/sort, show, create, store, edit, update, destroy. Owner check in <code>authorizeOwner()</code>.</td></tr>
+    <tr><td><code>AdoptionRequestController</code></td><td>Send a request, approve/decline (owner only), withdraw (sender only, pending only).</td></tr>
+    <tr><td><code>VetController</code></td><td>Public clinic list with search and town filter; clinic page.</td></tr>
+    <tr><td><code>VetProfileController</code></td><td>A vet's own clinic profile (vets only).</td></tr>
+    <tr><td><code>VetServiceController</code></td><td>Add and remove services on your own clinic.</td></tr>
+    <tr><td><code>AppointmentController</code></td><td>Book an appointment; accept/decline (clinic owner only).</td></tr>
+    <tr><td><code>DashboardController</code></td><td>Single-action controller that gathers everything for the signed-in user.</td></tr>
+    <tr><td><code>Auth\LoginController</code>, <code>Auth\RegisterController</code></td><td>Sign in, sign out, create an account (member or vet).</td></tr>
+  </table>
+</section>
+
+<!-- ============ 5 DATABASE ============ -->
+<section class="chapter">
+  <h1>5 · Database design</h1>
+  <p>Seven application tables, created by the migrations in <code>database/migrations</code>. Laravel also creates its own <code>sessions</code>, <code>cache</code>, <code>jobs</code> and <code>password_reset_tokens</code> tables.</p>
+
+  <figure>
+  <svg viewBox="0 0 760 670" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Public Sans, sans-serif" font-size="11">
+    <defs><style>
+      .box{fill:#fff;stroke:#1c2b4a;stroke-width:1.2}.hd{fill:#1c2b4a}.ht{fill:#fff;font:700 13px 'Archivo Narrow',sans-serif}
+      .f{fill:#1c2b4a}.k{fill:#c8391f;font-weight:600}.fk{fill:#46536f;font-style:italic}.ln{stroke:#46536f;stroke-width:1.4;fill:none}.card{fill:#c8391f;font:700 11px 'Public Sans',sans-serif}
+    </style></defs>
+    <!-- categories -->
+    <rect class="box" x="10" y="10" width="220" height="107" rx="3"/><rect class="hd" x="10" y="10" width="220" height="22" rx="3"/>
+    <text class="ht" x="18" y="26">categories</text>
+    <text class="k" x="18" y="48">id</text><text class="f" x="18" y="63">name</text><text class="f" x="18" y="78">slug (unique)</text><text class="f" x="18" y="93">code (unique) · 110, 120…</text><text class="f" x="18" y="108">blurb</text>
+    <!-- animals -->
+    <rect class="box" x="270" y="10" width="220" height="212" rx="3"/><rect class="hd" x="270" y="10" width="220" height="22" rx="3"/>
+    <text class="ht" x="278" y="26">animals</text>
+    <text class="k" x="278" y="48">id</text><text class="fk" x="278" y="63">user_id → users</text><text class="fk" x="278" y="78">category_id → categories</text>
+    <text class="f" x="278" y="93">name, breed</text><text class="f" x="278" y="108">sex · female | male</text><text class="f" x="278" y="123">age_months</text>
+    <text class="f" x="278" y="138">size · small | medium | large</text><text class="f" x="278" y="153">city, description</text><text class="f" x="278" y="168">fee (whole currency units)</text>
+    <text class="f" x="278" y="183">vaccinated, neutered, good_with_*</text><text class="f" x="278" y="198">photo_path, photo_credit</text><text class="f" x="278" y="213">status (indexed)</text>
+    <!-- adoption_requests -->
+    <rect class="box" x="530" y="10" width="220" height="137" rx="3"/><rect class="hd" x="530" y="10" width="220" height="22" rx="3"/>
+    <text class="ht" x="538" y="26">adoption_requests</text>
+    <text class="k" x="538" y="48">id</text><text class="fk" x="538" y="63">animal_id → animals</text><text class="fk" x="538" y="78">user_id → users (adopter)</text>
+    <text class="f" x="538" y="93">message, phone</text><text class="f" x="538" y="108">status (indexed)</text><text class="k" x="538" y="123">unique(animal_id, user_id)</text>
+    <!-- users -->
+    <rect class="box" x="270" y="270" width="220" height="137" rx="3"/><rect class="hd" x="270" y="270" width="220" height="22" rx="3"/>
+    <text class="ht" x="278" y="286">users</text>
+    <text class="k" x="278" y="308">id</text><text class="f" x="278" y="323">name</text><text class="f" x="278" y="338">email (unique)</text><text class="f" x="278" y="353">password (bcrypt hash)</text>
+    <text class="f" x="278" y="368">role · member | vet</text><text class="f" x="278" y="383">city, phone</text><text class="f" x="278" y="398">remember_token</text>
+    <!-- vet_profiles -->
+    <rect class="box" x="530" y="270" width="220" height="167" rx="3"/><rect class="hd" x="530" y="270" width="220" height="22" rx="3"/>
+    <text class="ht" x="538" y="286">vet_profiles</text>
+    <text class="k" x="538" y="308">id</text><text class="fk" x="538" y="323">user_id → users (unique)</text><text class="f" x="538" y="338">clinic_name</text><text class="f" x="538" y="353">city, address</text>
+    <text class="f" x="538" y="368">phone</text><text class="f" x="538" y="383">opening_hours</text><text class="f" x="538" y="398">species_treated</text><text class="f" x="538" y="413">bio</text>
+    <!-- appointments -->
+    <rect class="box" x="270" y="490" width="220" height="167" rx="3"/><rect class="hd" x="270" y="490" width="220" height="22" rx="3"/>
+    <text class="ht" x="278" y="506">appointments</text>
+    <text class="k" x="278" y="528">id</text><text class="fk" x="278" y="543">vet_service_id → vet_services</text><text class="fk" x="278" y="558">user_id → users (pet owner)</text>
+    <text class="f" x="278" y="573">pet_name, pet_species</text><text class="f" x="278" y="588">preferred_date</text><text class="f" x="278" y="603">preferred_time · morning…</text><text class="f" x="278" y="618">notes</text><text class="f" x="278" y="633">status (indexed)</text>
+    <!-- vet_services -->
+    <rect class="box" x="530" y="490" width="220" height="122" rx="3"/><rect class="hd" x="530" y="490" width="220" height="22" rx="3"/>
+    <text class="ht" x="538" y="506">vet_services</text>
+    <text class="k" x="538" y="528">id</text><text class="fk" x="538" y="543">vet_profile_id → vet_profiles</text><text class="f" x="538" y="558">name, description</text><text class="f" x="538" y="573">price</text><text class="f" x="538" y="588">duration_minutes</text>
+    <!-- relationships -->
+    <line class="ln" x1="230" y1="60" x2="270" y2="60"/><text class="card" x="233" y="55">1</text><text class="card" x="258" y="55">N</text>
+    <line class="ln" x1="490" y1="60" x2="530" y2="60"/><text class="card" x="493" y="55">1</text><text class="card" x="518" y="55">N</text>
+    <line class="ln" x1="380" y1="270" x2="380" y2="222"/><text class="card" x="385" y="265">1</text><text class="card" x="385" y="235">N</text>
+    <line class="ln" x1="490" y1="290" x2="600" y2="147"/><text class="card" x="495" y="285">1</text><text class="card" x="590" y="165">N</text>
+    <line class="ln" x1="490" y1="350" x2="530" y2="350"/><text class="card" x="493" y="345">1</text><text class="card" x="520" y="345">1</text>
+    <line class="ln" x1="640" y1="437" x2="640" y2="490"/><text class="card" x="645" y="452">1</text><text class="card" x="645" y="484">N</text>
+    <line class="ln" x1="530" y1="550" x2="490" y2="550"/><text class="card" x="518" y="545">1</text><text class="card" x="493" y="545">N</text>
+    <line class="ln" x1="380" y1="407" x2="380" y2="490"/><text class="card" x="385" y="422">1</text><text class="card" x="385" y="484">N</text>
+  </svg>
+  <figcaption>Figure 1. Entity–relationship diagram. Red = primary key or unique constraint, italic = foreign key. "1 … N" = one-to-many.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Relationships in Eloquent</h2>
+  <table>
+    <tr><th style="width:36%">Relationship</th><th>Defined as</th></tr>
+    <tr><td>A user lists many animals</td><td><code>User::animals()</code> hasMany · <code>Animal::owner()</code> belongsTo (column <code>user_id</code>)</td></tr>
+    <tr><td>A category has many animals</td><td><code>Category::animals()</code> hasMany · <code>Animal::category()</code> belongsTo</td></tr>
+    <tr><td>An animal has many adoption requests</td><td><code>Animal::adoptionRequests()</code> hasMany · <code>AdoptionRequest::animal()</code></td></tr>
+    <tr><td>A user sends many adoption requests</td><td><code>User::adoptionRequests()</code> · <code>AdoptionRequest::adopter()</code> belongsTo User</td></tr>
+    <tr><td>A vet user has one clinic profile</td><td><code>User::vetProfile()</code> hasOne · <code>VetProfile::user()</code></td></tr>
+    <tr><td>A clinic offers many services</td><td><code>VetProfile::services()</code> hasMany, ordered by price</td></tr>
+    <tr><td>A service has many appointments</td><td><code>VetService::appointments()</code> · <code>Appointment::service()</code></td></tr>
+    <tr><td>A user books many appointments</td><td><code>User::appointments()</code> · <code>Appointment::owner()</code></td></tr>
+  </table>
+
+  <h2>Design decisions</h2>
+  <ul>
+    <li><b>One <code>users</code> table with a <code>role</code> column</b> instead of separate adopter/lister/vet tables. A member is both adopter and lister, and vet-only data lives in <code>vet_profiles</code> (one-to-one).</li>
+    <li><b>Age stored as <code>age_months</code></b> (one integer) so the age filter is a simple <code>BETWEEN</code> query and sorting by age is trivial. The form asks for years + months and the controller combines them.</li>
+    <li><b><code>unique(animal_id, user_id)</code></b> on adoption requests: the database itself guarantees one request per adopter per animal, even if the application check were bypassed.</li>
+    <li><b>Delete rules.</b> <code>cascadeOnDelete</code>: removing a user removes their animals, requests, clinic and appointments; removing an animal removes its requests. <code>restrictOnDelete</code> on <code>animals.category_id</code>: a category that still has animals cannot be deleted.</li>
+    <li><b>Indexes on <code>status</code></b> because almost every query filters by it (only available animals are listed; pending requests are counted).</li>
+    <li><b>Statuses are short strings</b> (<code>available</code>, <code>reserved</code>, <code>adopted</code>; <code>pending</code>, <code>approved</code>, <code>declined</code>; <code>accepted</code>) with display labels in model constants such as <code>Animal::STATUSES</code>. Readable in the database and easy to extend.</li>
+    <li><b>Money as whole numbers</b> (<code>unsignedInteger fee</code>, <code>price</code>): there are no cents and no payments, so integers avoid floating-point issues.</li>
+    <li><b>Category <code>code</code></b> (110, 120…) is the "classified section number" shown in the interface; <code>slug</code> is used in URLs (<code>/animals?category=dogs</code>).</li>
+  </ul>
+</section>
+
+<!-- ============ 6 WORKFLOWS ============ -->
+<section class="chapter">
+  <h1>6 · Key workflows</h1>
+  <h2>Adoption request</h2>
+  <div class="flow">
+    <span class="state pending">pending</span><span class="arrow">→ lister approves →</span><span class="state ok">approved</span>
+    <span class="arrow">&nbsp;&nbsp;|&nbsp;&nbsp;</span><span class="state pending">pending</span><span class="arrow">→ lister declines →</span><span class="state no">declined</span>
+    <span class="arrow">&nbsp;&nbsp;|&nbsp;&nbsp;</span><span class="state pending">pending</span><span class="arrow">→ adopter withdraws →</span><span class="state">deleted</span>
+  </div>
+  <ol>
+    <li>A signed-in member opens an <b>available</b> animal and writes a message. <code>AdoptionRequestController@store</code> refuses if they own the animal (403), if the animal is not available, or if they already sent a request; then it validates the message (20–2000 characters) and saves the request as <code>pending</code>.</li>
+    <li>The lister sees it on the animal page and on their dashboard.</li>
+    <li><b>Approve</b> (<code>@update</code>): only the animal's owner may do this. Inside one <b>database transaction</b> the request becomes <code>approved</code>, the animal becomes <code>adopted</code>, and every other pending request for that animal becomes <code>declined</code>. A confirmation dialog warns about this first.</li>
+    <li><b>Decline</b> just sets the request to <code>declined</code>.</li>
+    <li>The adopter can <b>withdraw</b> (<code>@destroy</code>) only their own request and only while it is pending.</li>
+  </ol>
+<pre><span class="c">// app/Http/Controllers/AdoptionRequestController.php — approving</span>
+DB::transaction(function () use ($adoptionRequest, $animal, $status) {
+    $adoptionRequest->update(['status' => $status]);
+    if ($status === 'approved') {
+        $animal->update(['status' => 'adopted']);
+        $animal->adoptionRequests()->whereKeyNot($adoptionRequest->id)
+            ->where('status', 'pending')->update(['status' => 'declined']);
+    }
+});</pre>
+
+  <h2>Animal status</h2>
+  <div class="flow"><span class="state">available</span><span class="arrow">⇄ set by lister ⇄</span><span class="state pending">reserved</span><span class="arrow">→ approval or lister →</span><span class="state ok">adopted</span></div>
+  <p>Only <b>available</b> animals appear on the Adopt and home pages and accept new requests. Reserved and adopted animals keep their page but show a badge and no request form.</p>
+
+  <h2>Vet appointment</h2>
+  <div class="flow">
+    <span class="state pending">pending</span><span class="arrow">→ clinic accepts →</span><span class="state ok">accepted</span>
+    <span class="arrow">&nbsp;&nbsp;|&nbsp;&nbsp;</span><span class="state pending">pending</span><span class="arrow">→ clinic declines →</span><span class="state no">declined</span>
+  </div>
+  <ol>
+    <li>A vet registers (<code>/register?as=vet</code>), saves a clinic profile and adds services. The clinic is listed publicly once it has at least one service (<code>VetProfile::has('services')</code>).</li>
+    <li>A member opens the clinic and fills in the booking form. <code>AppointmentController@store</code> blocks booking your own clinic, checks that the chosen service <b>belongs to this clinic</b>, that the date is <b>after today</b>, and that the time of day is one of morning, afternoon or evening.</li>
+    <li>The clinic owner accepts or declines from the dashboard (<code>@update</code>, owner check: <code>service → vetProfile → user_id</code>).</li>
+  </ol>
+
+  <h2>Searching and filtering animals</h2>
+  <p><code>AnimalController@index</code> validates every query-string parameter first (unknown values are rejected), then builds one query with <code>when()</code> so each filter is only added if it was given:</p>
+<pre>Animal::available()->with('category')
+    ->when($category, fn ($q) => $q->where('category_id', $category->id))
+    ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($w) =>
+        $w->whereLike('name', "%{$term}%")->orWhereLike('breed', "%{$term}%")
+          ->orWhereLike('city', "%{$term}%")))
+    ->when($filters['age'] ?? null, fn ($q, $v) => $q->whereBetween('age_months',
+        [Animal::AGES[$v]['min'], Animal::AGES[$v]['max']]))
+    ...
+    ->paginate(12)->withQueryString();</pre>
+</section>
+
+<!-- ============ 7 SECURITY ============ -->
+<section class="chapter">
+  <h1>7 · Security</h1>
+  <h2>Authentication (who are you?)</h2>
+  <ul>
+    <li>Registration and login are custom controllers using Laravel's <code>Auth</code> facade. Passwords are stored as <b>bcrypt hashes</b> automatically through the <code>'password' =&gt; 'hashed'</code> cast on <code>User</code>; plain passwords are never saved.</li>
+    <li>Passwords must be at least 8 characters and confirmed (<code>Password::min(8)</code>, <code>confirmed</code>). Emails must be unique.</li>
+    <li>After login and registration the <b>session ID is regenerated</b> to prevent session fixation. Logout invalidates the session and regenerates the CSRF token.</li>
+    <li>"Keep me signed in" uses Laravel's remember-me cookie (<code>remember_token</code>).</li>
+  </ul>
+
+  <h2>Authorization (what may you do?)</h2>
+  <table>
+    <tr><th style="width:34%">Rule</th><th>Where it is enforced</th></tr>
+    <tr><td>Dashboard, listing, requesting, booking and every change require login</td><td><code>auth</code> middleware group in <code>routes/web.php</code>. Guests are redirected to <code>/login</code>, then sent back to the page they wanted.</td></tr>
+    <tr><td>Login and register pages are for guests only</td><td><code>guest</code> middleware group</td></tr>
+    <tr><td>Only the lister can edit, delete, approve or decline</td><td><code>AnimalController::authorizeOwner()</code>, <code>AdoptionRequestController@update</code> → HTTP 403 otherwise</td></tr>
+    <tr><td>Only the sender can withdraw, and only while pending</td><td><code>AdoptionRequestController@destroy</code></td></tr>
+    <tr><td>You cannot adopt your own animal or book your own clinic</td><td><code>abort_if(...)</code> in <code>store()</code> methods</td></tr>
+    <tr><td>Only vets have a clinic profile</td><td><code>VetProfileController</code>: <code>abort_unless($user->isVet(), 403)</code></td></tr>
+    <tr><td>Only the clinic owner can remove its services or answer its appointments</td><td><code>VetServiceController@destroy</code>, <code>AppointmentController@update</code></td></tr>
+    <tr><td>The dashboard only shows your own data</td><td><code>DashboardController</code> builds every query from <code>$request-&gt;user()</code>; there is no user id in the URL</td></tr>
+  </table>
+
+  <h2>Protection against common attacks</h2>
+  <table>
+    <tr><th style="width:24%">Attack</th><th>Protection in Tailmates</th></tr>
+    <tr><td>SQL injection</td><td>All queries go through Eloquent / the query builder, which uses <b>prepared statements with bound parameters</b>. Search terms are passed as values to <code>whereLike()</code>, never concatenated into SQL. The only raw SQL (<code>orderByRaw("status = 'pending' desc")</code>) contains no user input.</td></tr>
+    <tr><td>Cross-site scripting (XSS)</td><td>Blade's <code>{{ }}</code> <b>escapes all output</b> with <code>htmlspecialchars</code>. The only unescaped output (<code>{!! !!}</code>) is the fixed SVG icon paths in <code>components/icon.blade.php</code>, which contain no user data.</td></tr>
+    <tr><td>Cross-site request forgery (CSRF)</td><td>Every form contains <code>@csrf</code>; Laravel rejects POST/PUT/PATCH/DELETE requests without a valid token (HTTP 419).</td></tr>
+    <tr><td>Mass assignment</td><td>Each model lists its allowed columns with the <code>#[Fillable]</code> attribute. <code>user_id</code> is never taken from the form: it is set through the relationship (<code>$request-&gt;user()-&gt;animals()-&gt;create(...)</code>), so nobody can list an animal under someone else's account.</td></tr>
+    <tr><td>Invalid or malicious input</td><td>Every controller validates input (types, lengths, allowed values with <code>Rule::in</code>, <code>exists</code> checks, <code>after:today</code>). Uploaded photos must be images up to 5 MB and are saved under a random 24-character file name.</td></tr>
+    <tr><td>Changing data with GET</td><td>Every change uses POST/PUT/PATCH/DELETE (HTML forms send the method with <code>@method</code>). GET requests only read.</td></tr>
+    <tr><td>Leaking secrets</td><td>Database URL, app key and Blob token are environment variables (Vercel settings / <code>.env</code>), never committed. <code>APP_DEBUG=false</code> in production hides error details.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 8 UI ============ -->
+<section class="chapter">
+  <h1>8 · User interface</h1>
+  <h2>Design system</h2>
+  <p>The look is a newspaper's Pets &amp; Animals classifieds: navy ink text on warm paper, a salmon "newsprint" colour for the index rail and section bands, and bold condensed uppercase "ledes" such as <span class="lede">Biscuit — Beagle, M, 2 yrs. Neutered, vaccinated.</span> Each colour has one meaning:</p>
+  <table>
+    <tr><th>Colour</th><th>Hex</th><th>Meaning</th></tr>
+    <tr><td><span style="display:inline-block;width:10mm;height:4mm;background:#1c2b4a;vertical-align:middle"></span> Ink</td><td>#1c2b4a</td><td>Text, header and footer, secondary buttons</td></tr>
+    <tr><td><span style="display:inline-block;width:10mm;height:4mm;background:#c8391f;vertical-align:middle"></span> Signal</td><td>#c8391f</td><td>The main action on a page; errors and destructive actions</td></tr>
+    <tr><td><span style="display:inline-block;width:10mm;height:4mm;background:#f3b7a0;vertical-align:middle"></span> Salmon</td><td>#f3b7a0</td><td>Section bands and the filter rail</td></tr>
+    <tr><td><span style="display:inline-block;width:10mm;height:4mm;background:#2f7a5b;vertical-align:middle"></span> Go / <span style="display:inline-block;width:10mm;height:4mm;background:#94600b;vertical-align:middle"></span> Wait</td><td>#2f7a5b / #94600b</td><td>Approved/accepted/adopted · pending/reserved</td></tr>
+  </table>
+  <p>Fonts: <b>Archivo Narrow</b> for headings and ledes, <b>Public Sans</b> for body text, both self-hosted through Vite.</p>
+
+  <h2>How Bootstrap is themed</h2>
+  <p><code>resources/css/app.css</code> imports Bootstrap's compiled CSS and then overrides its <b>CSS custom properties</b>: <code>--bs-primary</code> becomes the signal red, <code>--bs-dark</code> the ink navy, <code>--bs-body-bg</code> the paper colour, and component variables such as <code>--bs-btn-bg</code> and <code>--bs-pagination-active-bg</code> are re-pointed. A small set of <code>tm-</code> classes adds what Bootstrap does not have (the lede style, section rules, the 4:5 photo ratio, option cards).</p>
+  <h2>Bootstrap components used</h2>
+  <p>Navbar with a collapsing mobile menu · grid (<code>row</code>/<code>col</code>) for every layout · cards · list groups (filter rail, dashboard lists) · tables · form controls with <code>is-invalid</code> error states · input groups · breadcrumbs · pagination (custom view <code>vendor/pagination/tailmates.blade.php</code>) · dismissible alerts for flash messages · a modal for confirming destructive actions · collapse for the phone filter panel.</p>
+
+  <h2>Accessibility</h2>
+  <ul>
+    <li>"Skip to content" link, landmarks (<code>nav</code>, <code>main</code>, <code>footer</code>) and <code>aria-current="page"</code> on the active section.</li>
+    <li>Every input has a <code>&lt;label&gt;</code>; errors are linked with <code>aria-invalid</code> and <code>aria-describedby</code> (see <code>components/field.blade.php</code>).</li>
+    <li>Yes/no health facts are not shown by colour alone: icons plus hidden text ("yes", "no or not known") for screen readers.</li>
+    <li>A strong visible focus outline, and the site works with JavaScript turned off.</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h2 style="margin-top:0">Screenshots</h2>
+  <figure><img src="img/_-1280.png"><figcaption>Figure 2. Home page: section front with quick search, numbered sections and the latest listings.</figcaption></figure>
+  <figure><img src="img/_animals-1280.png"><figcaption>Figure 3. Adopt page: salmon index rail with sections and filters, results grid, sorting.</figcaption></figure>
+</section>
+<section class="chapter">
+  <figure><img src="img/_animals_1-1280.png"><figcaption>Figure 4. Animal page: photo, lede, facts table, health record and the single main action (request to adopt).</figcaption></figure>
+  <figure><img src="img/vet-booking-1280.png"><figcaption>Figure 5. Clinic page, signed in: price list and the appointment request form.</figcaption></figure>
+</section>
+<section class="chapter">
+  <figure><img src="img/_dashboard-1280.png"><figcaption>Figure 6. Dashboard of a lister: an incoming request with Approve/Decline, listings with pending counts.</figcaption></figure>
+  <div class="grid2" style="grid-template-columns: 1fr 62mm; align-items:start">
+    <figure><img src="img/_vets-1280.png"><figcaption>Figure 7. Vets page: clinics as cards with their price lists.</figcaption></figure>
+    <figure><img src="img/_-390.png"><figcaption>Figure 8. Home page on a phone (390 px): the navigation collapses into a Menu button.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ 9 DEPLOYMENT ============ -->
+<section class="chapter">
+  <h1>9 · Running and deploying</h1>
+  <h2>Locally with Laravel Sail</h2>
+  <p>The project lives in Ubuntu (WSL2) and runs in Docker containers through Laravel Sail: one container for PHP/Laravel and one for MySQL.</p>
+<pre>./vendor/bin/sail up -d                   <span class="c"># start the containers</span>
+./vendor/bin/sail artisan migrate:fresh --seed   <span class="c"># create tables + demo data</span>
+./vendor/bin/sail artisan storage:link    <span class="c"># make uploaded photos public</span>
+./vendor/bin/sail npm install && ./vendor/bin/sail npm run build   <span class="c"># build CSS/JS</span></pre>
+  <p>The site is then at <code>http://localhost</code>. Demo accounts (password <code>password</code>): <code>adopter@tailmates.test</code>, <code>maya@tailmates.test</code> (lister with a request to answer) and <code>lena@tailmates.test</code> (vet). The login page lists them when <code>APP_ENV=local</code>.</p>
+
+  <h2>Production on Vercel</h2>
+  <p>The GitHub repository is connected to Vercel, so every push to <code>main</code> builds and deploys the live site; other branches get preview URLs. Vercel is a serverless platform, which needed a few adaptations:</p>
+  <table>
+    <tr><th style="width:30%">Challenge</th><th>Solution</th></tr>
+    <tr><td>Vercel has no built-in PHP</td><td>The community runtime <code>vercel-php</code> runs <code>api/index.php</code>, which simply loads Laravel's <code>public/index.php</code>. Routes in <code>vercel.json</code> send every non-static request there.</td></tr>
+    <tr><td>Front-end assets</td><td>Vercel runs <code>npm run build</code> and serves <code>public/</code> (including <code>public/build</code>) as static files.</td></tr>
+    <tr><td>Read-only file system</td><td>Laravel's caches and compiled views go to <code>/tmp</code>; sessions are stored in encrypted cookies; the cache is in memory; logs go to stderr (all set in <code>vercel.json</code>).</td></tr>
+    <tr><td>Uploaded photos</td><td><code>app/Support/Photos.php</code> stores them in <b>Vercel Blob</b> when <code>PHOTO_STORAGE=blob</code> and keeps the full URL in <code>photo_path</code>. Locally it uses the <code>public</code> disk and stores a relative path.</td></tr>
+    <tr><td>Database</td><td><b>Neon Postgres</b>, added from the Vercel Marketplace; its URL arrives as an environment variable.</td></tr>
+    <tr><td>Neon needs an endpoint ID that Vercel's older Postgres client cannot send</td><td><code>app/Database/NeonPostgresConnector.php</code> adds <code>options='endpoint=…'</code> to the connection string, as Neon documents. It is registered in <code>AppServiceProvider</code>.</td></tr>
+    <tr><td>HTTPS is handled by Vercel's proxy</td><td><code>trustProxies(at: '*')</code> in <code>bootstrap/app.php</code>, so Laravel generates <code>https://</code> URLs.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 10 TESTING ============ -->
+<section class="chapter">
+  <h1>10 · Testing, limitations and future work</h1>
+  <h2>How the project was tested</h2>
+  <ul>
+    <li><b>Automated:</b> PHPUnit is set up (<code>phpunit.xml</code>), with Laravel's example feature test that checks the home page returns HTTP 200 (<code>tests/Feature/ExampleTest.php</code>). Run with <code>./vendor/bin/sail artisan test</code>.</li>
+    <li><b>Request checks:</b> every public page was requested and checked for HTTP 200, and protected pages (<code>/dashboard</code>, <code>/vet-profile</code>, <code>/animals/create</code>) were checked to redirect guests to <code>/login</code>, both locally and on the live site.</li>
+    <li><b>Browser checks:</b> pages were rendered in headless Chrome at desktop (1440 px) and phone (390 px) widths, signed out and signed in as the demo lister and vet, checking for horizontal overflow and JavaScript errors. The mobile menu and the confirmation dialog were exercised.</li>
+    <li><b>Manual walkthroughs</b> of each workflow with the demo accounts: request → approve; book → accept.</li>
+  </ul>
+
+  <h2>Known limitations (honest list)</h2>
+  <div class="callout warn">
+  <ol style="margin:0">
+    <li><b>Few automated tests.</b> The business rules (owner-only actions, approving declines others, guests are redirected) are not covered by feature tests yet.</li>
+    <li><b>Approve/decline does not re-check the current status on the server.</b> The buttons only appear for pending requests, but a hand-crafted request could approve an already declined request or one for an animal that is already adopted. The same applies to accepting an appointment that is not pending. Fix: <code>abort_unless($adoptionRequest-&gt;status === 'pending' &amp;&amp; $animal-&gt;status !== 'adopted', 409)</code>.</li>
+    <li><b>Authorization checks are inline</b> (<code>abort_unless</code> in controllers) rather than Laravel Policies, which would put each rule in one reusable place.</li>
+    <li><b>No login rate limiting</b>, so passwords could be guessed repeatedly. Fix: <code>-&gt;middleware('throttle:5,1')</code> on <code>POST /login</code>.</li>
+    <li><b>No email verification, password reset or notifications.</b> Users learn about replies only by opening their dashboard.</li>
+    <li><b>After signing out, the browser's Back button can still show a cached copy</b> of a signed-in page (nothing can be changed from it). Fix: send <code>Cache-Control: no-store</code> on authenticated pages.</li>
+    <li>No messaging between adopter and lister beyond the request message and the shared email/phone.</li>
+  </ol>
+  </div>
+
+  <h2>Future work</h2>
+  <ul>
+    <li>Feature tests for each workflow and permission rule, run automatically on every push.</li>
+    <li>Policies for animals, requests, services and appointments; status re-checks; login throttling.</li>
+    <li>Email notifications (new request, approved, appointment accepted) using Laravel's mail/notification system and queues.</li>
+    <li>Favourites, saved searches and a map of animals and clinics.</li>
+    <li>Real availability slots for clinics instead of "morning / afternoon / evening".</li>
+    <li>Multiple photos per animal and image resizing.</li>
+  </ul>
+
+  <h2>Conclusion</h2>
+  <p>Tailmates delivers a complete, deployed marketplace: three roles, two request workflows with clear status rules, server-side validation and authorization on every action, and a responsive, accessible interface built on Bootstrap but with its own identity. The project uses Laravel's core features (routing, middleware, Eloquent relationships, migrations, seeders, validation, authentication, Blade components) and adapts a PHP application to a serverless host.</p>
+</section>
+
+<!-- ============ APPENDIX A: Q&A ============ -->
+<section class="chapter">
+  <h1>A · Questions you may be asked</h1>
+  <p class="tip">Each answer is short enough to say out loud. Where useful it names the file to open if the examiner wants to see the code.</p>
+
+  <h2 class="qa-group">General and design</h2>
+  <div class="qa"><div class="q"><span class="n">1</span>What is your project and what problem does it solve?</div><div class="a"><p>Tailmates is a pet adoption marketplace with a vet directory. People list animals that need a home, adopters filter and send requests, the lister approves one, and owners can book a vet appointment on the same site. It replaces scattered classified ads with structured listings and tracked requests.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">2</span>What roles exist and how are they stored?</div><div class="a"><p>Two account roles in the <code>users.role</code> column: <code>member</code> and <code>vet</code> (constants <code>User::ROLE_MEMBER</code> / <code>ROLE_VET</code>, helper <code>isVet()</code>). Visitors who are not signed in can browse only. A member is both adopter and lister, because the same person may adopt one animal and rehome another.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">3</span>Why did you choose Laravel?</div><div class="a"><p>It provides routing, the Eloquent ORM, migrations, validation, authentication, sessions, CSRF protection and Blade templates, all tested and secure by default. That let me spend my time on the marketplace rules instead of re-building infrastructure.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">4</span>What is MVC and how does your project use it?</div><div class="a"><p>Model–View–Controller separates data, presentation and request handling. Models in <code>app/Models</code> map tables and relationships; controllers in <code>app/Http/Controllers</code> validate input, check permissions and pick a view; Blade views in <code>resources/views</code> render HTML. For example <code>AnimalController@show</code> loads an <code>Animal</code> model and returns <code>animals/show.blade.php</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">5</span>Walk me through what happens when I open an animal's page.</div><div class="a"><p>The request hits <code>public/index.php</code>, Laravel boots, the router matches <code>GET /animals/{animal}</code>, the web middleware starts the session, route model binding loads the animal (or 404), <code>AnimalController@show</code> gathers the owner, the visitor's request and similar animals, and Blade renders the view inside the layout. (Chapter 4 has the full list.)</p></div></div>
+  <div class="qa"><div class="q"><span class="n">6</span>Why server-rendered Blade and not React or Vue?</div><div class="a"><p>The site is lists, detail pages and forms. Blade pages are fast, work without JavaScript, are indexable, and keep validation, sessions and CSRF in one place. A JavaScript app would need a separate API and double the code.</p></div></div>
+
+  <h2 class="qa-group">Routing and middleware</h2>
+  <div class="qa"><div class="q"><span class="n">7</span>Which pages need login and how is that enforced?</div><div class="a"><p>Everything inside <code>Route::middleware('auth')-&gt;group(...)</code> in <code>routes/web.php</code>: dashboard, logout, creating/editing/deleting animals, adoption requests, appointments, the clinic profile and services. Public: home, Adopt, an animal's page, Vets, a clinic's page.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">8</span>What happens if someone types /dashboard without being signed in?</div><div class="a"><p>The <code>auth</code> middleware stops the request and redirects to <code>/login</code> (HTTP 302). After a successful login, <code>redirect()-&gt;intended(...)</code> sends them back to the dashboard. The dashboard also has no user id in the URL; it always shows <code>$request-&gt;user()</code>'s own data, so you cannot view someone else's.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">9</span>What is the <code>guest</code> middleware for?</div><div class="a"><p>It wraps the login and register routes so that a user who is already signed in is redirected away instead of seeing those forms again.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">10</span>Why is <code>/animals/{animal}</code> defined at the very end of <code>web.php</code>?</div><div class="a"><p>Routes are matched in order. If <code>/animals/{animal}</code> came first, the URL <code>/animals/create</code> would match it with <code>{animal} = "create"</code> and fail with a 404. Defining the wildcard route after <code>/animals/create</code> avoids that.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">11</span>What is route model binding?</div><div class="a"><p>When a route parameter has the same name as a type-hinted model in the controller, for example <code>show(Animal $animal)</code> for <code>{animal}</code>, Laravel loads that record automatically and returns a 404 if it does not exist. It removes repeated <code>findOrFail</code> code.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">12</span>HTML forms only support GET and POST. How do you send PUT, PATCH and DELETE?</div><div class="a"><p>With method spoofing: the form posts and includes <code>@method('delete')</code>, which adds a hidden <code>_method</code> field. Laravel reads it and routes the request to the DELETE route. This keeps the routes RESTful.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">13</span>What is a single-action controller?</div><div class="a"><p>A controller with only an <code>__invoke</code> method, used when a route has one job. <code>HomeController</code> and <code>DashboardController</code> are examples; the route references just the class name.</p></div></div>
+
+  <h2 class="qa-group">Database and Eloquent</h2>
+  <div class="qa"><div class="q"><span class="n">14</span>Describe your tables and how they are related.</div><div class="a"><p>users, categories, animals, adoption_requests, vet_profiles, vet_services, appointments. A user has many animals, adoption requests and appointments, and one vet profile; a category has many animals; an animal has many requests; a vet profile has many services; a service has many appointments. (Figure 1.)</p></div></div>
+  <div class="qa"><div class="q"><span class="n">15</span>What is a migration? Why not create tables by hand?</div><div class="a"><p>A migration is a PHP class that creates or changes tables. Migrations are versioned with the code, so anyone (or the production server) gets the identical schema with <code>php artisan migrate</code>, and changes can be rolled back.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">16</span>What does the seeder do?</div><div class="a"><p><code>DatabaseSeeder</code> creates the six categories, demo users, 19 animals, three clinics with their services, and one pending adoption request (for Biscuit) so the approve flow can be shown straight away. It downloads freely licensed photos from Wikimedia Commons when online and stores the source link as <code>photo_credit</code>; offline, listings show a "no photo" block. Run with <code>migrate:fresh --seed</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">17</span>Why is there a unique index on <code>(animal_id, user_id)</code> in adoption_requests?</div><div class="a"><p>So one person can only send one request per animal. The controller checks this too, but the database constraint guarantees it even if two requests arrive at the same moment or the check is bypassed.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">18</span>What do <code>cascadeOnDelete</code> and <code>restrictOnDelete</code> do?</div><div class="a"><p>They are foreign-key rules. Cascade: deleting a parent deletes its children (deleting an animal deletes its requests; deleting a user deletes their animals, clinic and bookings). Restrict: the parent cannot be deleted while children exist (a category with animals cannot be removed).</p></div></div>
+  <div class="qa"><div class="q"><span class="n">19</span>Why store the age in months instead of years, or a birth date?</div><div class="a"><p>One integer makes the age filter a simple <code>whereBetween('age_months', [min, max])</code> and sorting by age trivial, and it represents young animals precisely (4 months). Listers often don't know an exact birth date. The form asks for years + months and the controller computes <code>years * 12 + months</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">20</span>What is eager loading and where do you use it?</div><div class="a"><p>Loading related models in one extra query with <code>with()</code> instead of one query per row (the "N+1 problem"). Example: <code>Animal::available()-&gt;with('category')</code> on the Adopt page loads 12 animals and their categories in 2 queries instead of 13. The dashboard uses nested eager loading such as <code>with('animal.category', 'animal.owner')</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">21</span>What is <code>scopeAvailable</code>?</div><div class="a"><p>A local query scope on <code>Animal</code>. Writing <code>Animal::available()</code> adds <code>where('status', 'available')</code>. It keeps that rule in one place; it is used on the home page, the Adopt page, the counts and "similar animals".</p></div></div>
+  <div class="qa"><div class="q"><span class="n">22</span>What are casts and which do you use?</div><div class="a"><p>Casts convert column values when reading and writing. <code>Animal</code> casts the four health flags to booleans and age/fee to integers; <code>Appointment</code> casts <code>preferred_date</code> to a Carbon date (so the view can call <code>-&gt;format('D j M Y')</code>); <code>User</code> casts <code>password</code> to <code>hashed</code>, which hashes it automatically.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">23</span>How does the dashboard show "1 waiting" next to a listing?</div><div class="a"><p><code>withCount(['adoptionRequests as pending_count' =&gt; fn ($q) =&gt; $q-&gt;where('status', 'pending')])</code> adds a <code>pending_count</code> column computed by a sub-query, so there is no extra query per animal.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">24</span>What does <code>orderByRaw("status = 'pending' desc")</code> do?</div><div class="a"><p>The comparison is true (1) for pending rows and false (0) for the rest, so sorting it descending puts pending requests at the top of the dashboard, where they need action. It contains no user input, so it is safe, and it works in both MySQL and PostgreSQL.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">25</span>How do pagination and <code>withQueryString()</code> work?</div><div class="a"><p><code>paginate(12)</code> runs a count query and fetches 12 rows for the current <code>?page=</code>. <code>withQueryString()</code> keeps the active filters in the page links, so going to page 2 doesn't lose "Dogs, small, Portland". The links are rendered by the custom Bootstrap view set in <code>AppServiceProvider</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">26</span>How can the same code run on MySQL locally and PostgreSQL in production?</div><div class="a"><p>Eloquent and the query builder generate the right SQL for each database through drivers, and the migrations use database-independent column types. Only <code>DB_CONNECTION</code> and the connection details change between environments.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">27</span>Why are statuses strings and not booleans or numbers?</div><div class="a"><p>An animal has three states and requests have three, so a boolean is not enough; strings are readable in the database and in code (<code>'pending'</code> is clearer than <code>1</code>). Allowed values are enforced with <code>Rule::in(array_keys(Animal::STATUSES))</code>, and labels live in the model constants.</p></div></div>
+
+  <h2 class="qa-group">Authentication and security</h2>
+  <div class="qa"><div class="q"><span class="n">28</span>How does login work?</div><div class="a"><p><code>LoginController@store</code> validates email and password, then <code>Auth::attempt($credentials, $remember)</code> looks up the user and compares the password with the stored hash. On success the session ID is regenerated and the user is redirected to where they were going; on failure the form returns with an error and the email kept.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">29</span>How are passwords stored?</div><div class="a"><p>As bcrypt hashes. The <code>'password' =&gt; 'hashed'</code> cast hashes the value automatically when a user is created, so even the seeder's plain <code>'password'</code> is stored hashed. A hash cannot be reversed; login works by hashing the attempt and comparing.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">30</span>Why call <code>$request-&gt;session()-&gt;regenerate()</code> after login?</div><div class="a"><p>To prevent session fixation: if an attacker managed to give a victim a known session ID before login, that ID becomes useless because a new one is issued once the user is authenticated.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">31</span>What does logout do exactly?</div><div class="a"><p><code>Auth::logout()</code> forgets the user, <code>session()-&gt;invalidate()</code> clears all session data and issues a new ID, and <code>regenerateToken()</code> creates a new CSRF token; then it redirects home.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">32</span>How do you stop me from editing or deleting someone else's animal?</div><div class="a"><p><code>AnimalController::authorizeOwner()</code> runs first in edit, update and destroy: <code>abort_unless(auth()-&gt;id() === $animal-&gt;user_id, 403)</code>. Changing the id in the URL just gives a 403 Forbidden page. The Edit/Remove buttons are also only shown to the owner, but the server check is what actually protects it.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">33</span>What is the difference between authentication and authorization here?</div><div class="a"><p>Authentication = who you are (login, the <code>auth</code> middleware). Authorization = what you may do (owner checks with <code>abort_unless</code>, the vet-only clinic page). A signed-in user is authenticated but still not authorized to approve requests for another person's animal.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">34</span>What is CSRF and how is the site protected?</div><div class="a"><p>Cross-site request forgery: another website makes your browser submit a form to Tailmates using your session. Every form includes <code>@csrf</code>, a secret token tied to your session; Laravel's middleware rejects state-changing requests without the correct token (HTTP 419).</p></div></div>
+  <div class="qa"><div class="q"><span class="n">35</span>Is the search safe from SQL injection?</div><div class="a"><p>Yes. The term goes into <code>whereLike('name', "%{$term}%")</code>, which the query builder sends as a bound parameter of a prepared statement, so it is always treated as data, never as SQL. The input is also validated as a string of at most 80 characters.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">36</span>How do you prevent XSS, for example if someone writes <code>&lt;script&gt;</code> in an animal description?</div><div class="a"><p>Blade's <code>{{ $animal-&gt;description }}</code> escapes it with <code>htmlspecialchars</code>, so the browser shows the text instead of running it. The only <code>{!! !!}</code> in the project prints fixed SVG icon paths that contain no user data.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">37</span>What is mass assignment and how do you protect against it?</div><div class="a"><p>Passing request data straight into <code>create()</code>/<code>update()</code> could let an attacker set columns they shouldn't, such as <code>user_id</code> or <code>role</code>. Each model declares allowed columns with <code>#[Fillable([...])]</code>, controllers only pass validated data, and ownership is set through the relationship (<code>$request-&gt;user()-&gt;animals()-&gt;create($data)</code>).</p></div></div>
+  <div class="qa"><div class="q"><span class="n">38</span>Couldn't someone register with <code>role=admin</code>?</div><div class="a"><p>No. <code>RegisterController</code> validates <code>role</code> with <code>Rule::in([User::ROLE_MEMBER, User::ROLE_VET])</code>, so any other value fails validation. There is no admin role in the application.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">39</span>How are photo uploads secured?</div><div class="a"><p>Validation requires an <code>image</code> file of at most 5 MB (<code>max:5120</code> kilobytes). The file is saved under a random 24-character name (<code>Str::random(24)</code>), never the user's file name, so it cannot overwrite other files or contain path tricks. Old photos are deleted when replaced or when the listing is removed.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">40</span>Could I book a service from another clinic by changing the form's service id?</div><div class="a"><p>No. The rule <code>Rule::exists('vet_services', 'id')-&gt;where('vet_profile_id', $vetProfile-&gt;id)</code> only accepts a service that belongs to the clinic in the URL.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">41</span>Where are passwords and keys for production kept?</div><div class="a"><p>In environment variables: <code>.env</code> locally (not committed, listed in <code>.gitignore</code>) and Vercel's project settings in production. The code reads them through <code>config()</code>, for example <code>config('tailmates.blob_token')</code>.</p></div></div>
+
+  <h2 class="qa-group">Business logic and validation</h2>
+  <div class="qa"><div class="q"><span class="n">42</span>Explain the adoption request flow from start to finish.</div><div class="a"><p>A member sends a pending request (blocked if it's their own animal, the animal isn't available, or they already asked). The lister approves or declines. Approving marks the animal adopted and declines all other pending requests. The adopter can withdraw while pending. Both sides see the status on their dashboard.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">43</span>Why is approving wrapped in <code>DB::transaction</code>?</div><div class="a"><p>Approving changes three things: the request, the animal and the other requests. A transaction makes them all-or-nothing; if one update fails, everything is rolled back and the data is never half-changed (for example an approved request on an animal still marked available).</p></div></div>
+  <div class="qa"><div class="q"><span class="n">44</span>Can an adopter withdraw an approved request?</div><div class="a"><p>No. <code>destroy()</code> checks that the request belongs to the user and that its status is still <code>pending</code>; otherwise it returns 403.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">45</span>Explain the vet booking flow.</div><div class="a"><p>A vet saves a clinic profile and adds services. A member chooses a service, pet name, species, a date from tomorrow and a time of day; the appointment is saved as pending. The clinic owner accepts or declines it on their dashboard, and the owner sees the answer on theirs.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">46</span>Where is validation done and what happens when it fails?</div><div class="a"><p>In each controller with <code>$request-&gt;validate([...])</code>. On failure Laravel redirects back with the errors and the old input; the <code>x-field</code> component shows the message under the field, marks it <code>is-invalid</code> and refills it with <code>old()</code>. Custom messages are given for the most common mistakes, such as a too-short description.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">47</span>Why can't I book an appointment for today?</div><div class="a"><p>The rule <code>'preferred_date' =&gt; ['after:today']</code> requires tomorrow or later, giving the clinic time to answer. The date input also has <code>min</code> set to tomorrow so the browser's date picker matches.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">48</span>How is the one-line summary ("lede") built?</div><div class="a"><p><code>Animal::lede()</code> joins name, breed (or the singular category name), F/M, short age, and "spayed"/"neutered" and "vaccinated" when true, for example "Biscuit — Beagle, M, 2 yrs. Neutered, vaccinated." Keeping it on the model means every view formats it the same way.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">49</span>Where do the filter options (sizes, ages, sorts) come from?</div><div class="a"><p>Constants: <code>Animal::SIZES</code>, <code>SEXES</code>, <code>AGES</code> (with min/max months), <code>STATUSES</code>, and <code>AnimalController::SORTS</code>. The same constants drive the validation rules, the queries and the form options, so they can't get out of sync.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">50</span>Is there online payment?</div><div class="a"><p>No, by design. Fees and prices are only displayed (with <code>feeLabel()</code> / <code>priceLabel()</code> and the currency from <code>config/tailmates.php</code>); payment is arranged in person. This keeps the project focused and avoids handling card data.</p></div></div>
+
+  <h2 class="qa-group">Front end</h2>
+  <div class="qa"><div class="q"><span class="n">51</span>How are the views organised?</div><div class="a"><p>Every page uses the <code>&lt;x-layout&gt;</code> component (head, navbar, flash message, footer, confirmation modal) and puts its content in the slot. Reusable pieces are components in <code>resources/views/components</code>: <code>field</code>, <code>listing</code>, <code>photo</code>, <code>status</code>, <code>icon</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">52</span>What does the <code>x-field</code> component do?</div><div class="a"><p>It renders a label plus an input or textarea, fills the old value after a failed submit, adds Bootstrap's <code>is-invalid</code> class, <code>aria-invalid</code> and <code>aria-describedby</code> when there is an error, and shows the hint and error text. It removes repeated form markup from every page.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">53</span>How are success and error messages shown after an action?</div><div class="a"><p>Controllers redirect with flash data, for example <code>-&gt;with('status', 'Request withdrawn.')</code>. Flash data lives in the session for one request; the layout shows it as a dismissible Bootstrap alert, green for status and red for error.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">54</span>How does the "Are you sure?" dialog work?</div><div class="a"><p>Destructive forms have a <code>data-confirm="..."</code> attribute. <code>resources/js/app.js</code> listens for form submits, stops the submit, puts the message into a Bootstrap modal and only submits the form if the user clicks Confirm. Without JavaScript the form simply submits, and the server still checks permissions.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">55</span>How did you make the site responsive?</div><div class="a"><p>Bootstrap's 12-column grid with breakpoints (for example <code>row-cols-2 row-cols-md-3 row-cols-xl-4</code> for the animal grid), a navbar that collapses into a Menu button below 992 px, and a filter rail that becomes a collapsible panel on phones (<code>collapse d-lg-block</code>). It was checked at 390 px and 1440 px.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">56</span>How did you customise Bootstrap's colours without Sass?</div><div class="a"><p>Bootstrap 5.3 reads its colours from CSS custom properties. <code>app.css</code> imports the compiled Bootstrap CSS and then redefines variables like <code>--bs-primary</code>, <code>--bs-body-bg</code>, and per-component ones such as <code>.btn-primary { --bs-btn-bg: ... }</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">57</span>What is Vite for?</div><div class="a"><p>It bundles <code>resources/css/app.css</code> and <code>resources/js/app.js</code> (including Bootstrap from <code>node_modules</code>) into versioned files in <code>public/build</code>, and downloads the fonts so they are self-hosted. The <code>@vite</code> Blade directive outputs the right tags using the build manifest.</p></div></div>
+
+  <h2 class="qa-group">Deployment and environment</h2>
+  <div class="qa"><div class="q"><span class="n">58</span>What is Laravel Sail?</div><div class="a"><p>A command-line wrapper around Docker Compose that runs the app in containers (PHP and MySQL here). <code>./vendor/bin/sail artisan ...</code> runs Artisan inside the container, so nothing needs to be installed on the computer except Docker.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">59</span>How is the site deployed?</div><div class="a"><p>GitHub is connected to Vercel. A push to <code>main</code> triggers a build: Vercel runs <code>npm run build</code>, serves <code>public/</code> statically and runs PHP through the <code>vercel-php</code> runtime with <code>api/index.php</code> as the entry point.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">60</span>Why do sessions use cookies and caches go to /tmp on Vercel?</div><div class="a"><p>Vercel functions are serverless: the file system is read-only (except <code>/tmp</code>) and each request may run on a different instance. File-based sessions would be lost, so sessions are encrypted cookies, the cache is in memory, and compiled views/config caches are written to <code>/tmp</code>.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">61</span>Where are uploaded photos stored in production?</div><div class="a"><p>In Vercel Blob (object storage). <code>app/Support/Photos.php</code> uploads through Blob's HTTP API when <code>PHOTO_STORAGE=blob</code> and stores the returned public URL. Locally the same class uses Laravel's <code>public</code> disk. <code>Photos::url()</code> works for both, so the views don't care where a photo lives.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">62</span>What is <code>NeonPostgresConnector</code> and why was it needed?</div><div class="a"><p>Neon identifies which database to connect to by an endpoint ID that modern clients send through TLS SNI. The PHP runtime on Vercel ships an older client without that support, so the connector extends Laravel's <code>PostgresConnector</code> and appends <code>options='endpoint=&lt;id&gt;'</code> to the DSN for Neon hosts, as Neon's documentation recommends.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">63</span>Why <code>trustProxies(at: '*')</code>?</div><div class="a"><p>Vercel terminates HTTPS at its proxy and forwards plain HTTP to PHP. Trusting the proxy headers lets Laravel know the original request was HTTPS, so generated links, redirects and asset URLs use <code>https://</code>.</p></div></div>
+
+  <h2 class="qa-group">Testing and improvement</h2>
+  <div class="qa"><div class="q"><span class="n">64</span>How did you test the application?</div><div class="a"><p>PHPUnit is configured with the example feature test (home page returns 200). Beyond that I checked every page's HTTP status, that guests are redirected from protected pages (locally and live), rendered all pages at desktop and phone widths in headless Chrome checking for overflow and JavaScript errors, and walked through each workflow with the demo accounts. More feature tests are the first item in future work.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">65</span>What are the weaknesses of your project?</div><div class="a"><p>Few automated tests; approve/accept don't re-check that the item is still pending on the server; permission checks are inline instead of Policies; no rate limit on login; no email notifications or password reset; the Back button can show a cached signed-in page after logout. Chapter 10 lists the fix for each.</p></div></div>
+  <div class="qa"><div class="q"><span class="n">66</span>If you had more time, what would you add first?</div><div class="a"><p>Feature tests for every rule (e.g. <code>$this-&gt;actingAs($stranger)-&gt;put(route('animals.update', $animal))-&gt;assertForbidden()</code>), Laravel Policies, login throttling, and email notifications so listers and adopters don't have to keep checking the dashboard.</p></div></div>
+</section>
+
+<!-- ============ APPENDIX B ============ -->
+<section class="chapter">
+  <h1>B · Route reference and commands</h1>
+  <table>
+    <tr><th style="width:9%">Method</th><th style="width:31%">URL</th><th style="width:30%">Controller@action</th><th>Access</th></tr>
+    <tr><td>GET</td><td>/</td><td>HomeController</td><td>Public</td></tr>
+    <tr><td>GET</td><td>/animals</td><td>AnimalController@index</td><td>Public</td></tr>
+    <tr><td>GET</td><td>/animals/{animal}</td><td>AnimalController@show</td><td>Public</td></tr>
+    <tr><td>GET</td><td>/vets</td><td>VetController@index</td><td>Public</td></tr>
+    <tr><td>GET</td><td>/vets/{vetProfile}</td><td>VetController@show</td><td>Public</td></tr>
+    <tr><td>GET, POST</td><td>/register</td><td>RegisterController@create / store</td><td>Guests only</td></tr>
+    <tr><td>GET, POST</td><td>/login</td><td>LoginController@create / store</td><td>Guests only</td></tr>
+    <tr><td>POST</td><td>/logout</td><td>LoginController@destroy</td><td>Signed in</td></tr>
+    <tr><td>GET</td><td>/dashboard</td><td>DashboardController</td><td>Signed in</td></tr>
+    <tr><td>GET, POST</td><td>/animals/create, /animals</td><td>AnimalController@create / store</td><td>Signed in</td></tr>
+    <tr><td>GET, PUT, DELETE</td><td>/animals/{animal}/edit, /animals/{animal}</td><td>AnimalController@edit / update / destroy</td><td>Signed in, owner</td></tr>
+    <tr><td>POST</td><td>/animals/{animal}/requests</td><td>AdoptionRequestController@store</td><td>Signed in, not owner</td></tr>
+    <tr><td>PATCH</td><td>/adoption-requests/{id}</td><td>AdoptionRequestController@update</td><td>Animal's owner</td></tr>
+    <tr><td>DELETE</td><td>/adoption-requests/{id}</td><td>AdoptionRequestController@destroy</td><td>Sender, pending only</td></tr>
+    <tr><td>POST</td><td>/vets/{vetProfile}/appointments</td><td>AppointmentController@store</td><td>Signed in, not that clinic</td></tr>
+    <tr><td>PATCH</td><td>/appointments/{id}</td><td>AppointmentController@update</td><td>Clinic owner</td></tr>
+    <tr><td>GET, PUT</td><td>/vet-profile</td><td>VetProfileController@edit / update</td><td>Vets</td></tr>
+    <tr><td>POST</td><td>/vet-services</td><td>VetServiceController@store</td><td>Vets with a profile</td></tr>
+    <tr><td>DELETE</td><td>/vet-services/{id}</td><td>VetServiceController@destroy</td><td>Clinic owner</td></tr>
+    <tr><td>GET</td><td>/up</td><td>Laravel health check</td><td>Public</td></tr>
+  </table>
+
+  <h2>Useful commands</h2>
+<pre>./vendor/bin/sail up -d                        <span class="c"># start</span>
+./vendor/bin/sail stop                         <span class="c"># stop</span>
+./vendor/bin/sail artisan migrate:fresh --seed <span class="c"># rebuild database with demo data</span>
+./vendor/bin/sail artisan route:list --except-vendor   <span class="c"># show all routes</span>
+./vendor/bin/sail artisan tinker               <span class="c"># interactive PHP with the app loaded</span>
+./vendor/bin/sail artisan test                 <span class="c"># run the tests</span>
+./vendor/bin/sail npm run dev                  <span class="c"># live-reloading assets while editing</span>
+./vendor/bin/sail npm run build                <span class="c"># production assets</span>
+git push origin main                           <span class="c"># deploy to Vercel</span></pre>
+
+  <h2>Demo accounts</h2>
+  <table>
+    <tr><th>Email</th><th>Role</th><th>Use it to show</th></tr>
+    <tr><td>adopter@tailmates.test</td><td>Member</td><td>A pending adoption request; booking a vet</td></tr>
+    <tr><td>maya@tailmates.test</td><td>Member (lister)</td><td>Owns Biscuit; approving or declining a request</td></tr>
+    <tr><td>lena@tailmates.test</td><td>Vet</td><td>Riverside Veterinary Clinic; services and appointments</td></tr>
+  </table>
+  <p class="small muted">All demo accounts use the password <code>password</code>. They exist only in the seeded demo database.</p>
+</section>
+
+</body>
+</html>
