@@ -108,6 +108,10 @@
                             <li><a href="{{ route('vets.index') }}">{{ __('Find a vet') }}</a></li>
                             <li><a href="{{ route('register', ['as' => 'vet']) }}">{{ __('Join as a vet') }}</a></li>
                         </ul>
+                        <ul class="list-unstyled d-grid gap-2 mt-4 mb-0">
+                            <li><a href="{{ route('privacy') }}">{{ __('Privacy policy') }}</a></li>
+                            <li><a href="{{ route('terms') }}">{{ __('Terms of use') }}</a></li>
+                        </ul>
                     </div>
                 </div>
             </nav>
